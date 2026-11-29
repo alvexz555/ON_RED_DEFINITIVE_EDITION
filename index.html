@@ -11,6 +11,9 @@
 
     <meta name="theme-color" content="#080B12">
 
+    <!-- PLAYGAMA BRIDGE SDK -->
+    <script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
+
     <meta name="description" content="ON RED - Arcade Survival">
 
     <title>ON RED</title>
@@ -20,8 +23,6 @@
 
     <!-- MENU STYLES -->
     <link rel="stylesheet" href="./css/menu.css">
-    <!-- PLAYGAMA BRIDGE SDK -->
-    <script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
 </head>
 
 <body>
@@ -66,7 +67,7 @@
                 <p class="game-subtitle">ARCADE SURVIVAL · TESTE SEUS LIMITES</p>
             </header>
             <section class="menu-actions" aria-label="Menu principal">
-                <button type="button" id="playButton" class="menu-button play-button"><span>INICIAR JOGO</span><span class="button-arrow">›</span></button>
+                <button type="button" id="playButton" class="menu-button play-button"><span>MODO ORIGINAL</span><span class="button-arrow">›</span></button>
                 <button type="button" id="phasesButton" class="menu-button">FASES</button>
                 <button type="button" id="recordsButton" class="menu-button">RECORDES</button>
                 <button type="button" id="instructionsButton" class="menu-button">INSTRUÇÕES E CONTROLES</button>
@@ -81,11 +82,12 @@
             <article class="phase-card phase-available">
                 <div><span class="phase-number">FASE 01</span><h3>ON RED</h3><p>Sobreviva, domine os sistemas e enfrente o Boss.</p></div>
                 <span class="phase-status">DISPONÍVEL</span>
-                <button type="button" id="phaseOneButton" class="menu-button play-button">JOGAR FASE 1 <span class="button-arrow">›</span></button>
+                <div class="phase-mode-actions"><button type="button" id="phaseOneOriginalButton" class="menu-button play-button">MODO CLÁSSICO</button><button type="button" id="phaseOneTrainingButton" class="menu-button">TREINO</button></div>
             </article>
             <article class="phase-card phase-development">
-                <div><span class="phase-number">FASE 02</span><h3>EM DESENVOLVIMENTO</h3><p>Novos perigos e mecânicas estão sendo preparados.</p></div>
-                <span class="phase-status">ATUALIZAÇÕES EM BREVE</span>
+                <div><span class="phase-number">FASE 02</span><h3>ON RED · SOBRECARGA</h3><p>Carregue energia, sobreviva às serras e enfrente a Serra Gigante.</p></div>
+                <span class="phase-status">DISPONÍVEL</span>
+                <div class="phase-mode-actions"><button type="button" id="phaseTwoOriginalButton" class="menu-button play-button">MODO CLÁSSICO</button><button type="button" id="phaseTwoTrainingButton" class="menu-button">TREINO</button></div>
             </article>
             <div class="menu-panel-note">As fases futuras serão liberadas por atualização.</div>
             <button type="button" class="menu-button menu-back" data-menu-back>VOLTAR</button>
@@ -93,7 +95,16 @@
 
         <section id="recordsPanel" class="menu-panel hidden" aria-labelledby="recordsTitle">
             <div class="menu-panel-heading"><span class="menu-kicker">DESEMPENHO</span><h2 id="recordsTitle">RECORDES</h2></div>
-            <div class="record-card"><span class="score-label">MELHOR PONTUAÇÃO</span><strong id="recordsBestScore" class="record-value">000000</strong><span class="record-caption">Recorde pessoal salvo neste dispositivo</span></div>
+            <div class="record-group">
+                <h3 class="record-group-title">MODO ORIGINAL</h3>
+                <div class="record-card"><span class="score-label">FASE 01 · ON RED</span><strong id="recordOriginalPhase1" class="record-value">000000</strong><span class="record-caption">Melhor pontuação na fase 1</span></div>
+                <div class="record-card"><span class="score-label">FASE 02 · SOBRECARGA</span><strong id="recordOriginalPhase2" class="record-value">000000</strong><span class="record-caption">Melhor pontuação na fase 2</span></div>
+            </div>
+            <div class="record-group">
+                <h3 class="record-group-title">MODO TREINO</h3>
+                <div class="record-card"><span class="score-label">FASE 01 · ON RED</span><strong id="recordTrainingPhase1" class="record-value">000000</strong><span class="record-caption">Recorde individual de treino</span></div>
+                <div class="record-card"><span class="score-label">FASE 02 · SOBRECARGA</span><strong id="recordTrainingPhase2" class="record-value">000000</strong><span class="record-caption">Recorde individual de treino</span></div>
+            </div>
             <div class="record-card record-upcoming"><span class="score-label">RANKING MUNDIAL</span><strong>EM BREVE</strong><span class="record-caption">O placar online será adicionado em uma atualização futura.</span></div>
             <button type="button" class="menu-button menu-back" data-menu-back>VOLTAR</button>
         </section>
@@ -146,7 +157,7 @@
                 </div>
 
                 <span class="game-over-label">
-                    SURVIVAL TERMINATED
+                    TENTATIVA ENCERRADA
                 </span>
 
             </header>
@@ -155,12 +166,12 @@
 
                 <span class="game-over-line"></span>
 
-                <h1 class="melting-title" data-text="GAME OVER">
-                GAME OVER
+                <h1 id="gameOverTitle" class="melting-title" data-text="JÁ ACABOU?">
+                    JÁ ACABOU?
                 </h1>
 
-                <p>
-                    YOUR RUN HAS ENDED
+                <p id="gameOverSubtitle">
+                    Você chegou até aqui. Vai parar agora?
                 </p>
 
                 <span class="game-over-line"></span>
@@ -194,10 +205,8 @@
                 </div>
 
                 <div class="revive-offer">
-                    <span class="revive-offer-label">CONTINUAÇÃO DISPONÍVEL</span>
-                    <p>Duas chances por partida. A primeira está disponível desde o início; a segunda é desbloqueada ao derrotar o Boss. Você retorna com 1 vida e 50 HP, mantendo pontos e progresso.</p>
                     <button type="button" id="reviveButton" class="game-over-button revive-button">
-                        REVIVE FREE <span>↻</span>
+                        REVIVER <span>↻</span>
                     </button>
                     <span id="reviveUnavailable" class="revive-unavailable" hidden>CONTINUAÇÃO UTILIZADA · FIM DE JOGO</span>
                 </div>
@@ -207,7 +216,7 @@
                     id="retryButton"
                     class="game-over-button retry-button"
                 >
-                    RETRY
+                    NOVA PARTIDA
                     <span>↻</span>
                 </button>
 
@@ -216,7 +225,7 @@
                     id="gameOverMenuButton"
                     class="game-over-button menu-return-button"
                 >
-                    ENCERRAR PARTIDA
+                    VOLTAR AO MENU
                 </button>
 
             </div>
@@ -352,11 +361,16 @@
 
     <!-- AUDIO MANAGER -->
     <script src="./js/audio.js"></script>
+
     <!-- PLAYGAMA BRIDGE RUNTIME -->
     <script src="./js/playgamaBridge.js"></script>
 
     <!-- MAIN GAME ENGINE -->
     <script src="./js/main.js"></script>
 
+    <!-- PHASE 2 · ISOLATED DEVELOPMENT RUNTIME -->
+    <script src="./js/phase2Game.js"></script>
+
 </body>
 </html>
+

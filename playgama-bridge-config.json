@@ -5,8 +5,15 @@
   },
   "advertisement": {
     "useBuiltInErrorPopup": true,
+    "minimumDelayBetweenInterstitial": 90,
     "interstitial": {
-      "preloadOnStart": true
+      "placementFallback": "game_over",
+      "placements": [
+        {
+          "id": "game_over"
+        }
+      ],
+      "preloadOnStart": "game_over"
     },
     "banner": {
       "placements": [
@@ -19,3 +26,4 @@
     "useAdvertisementErrorPopup": true
   }
 }
+
