@@ -9,27 +9,59 @@
     const home = $("menuHome");
     const container = $("mainMenu");
     const bestScore = $("bestScore");
-    const recordsBestScore = $("recordsBestScore");
+    const RECORD_KEYS = {
+        originalPhase1: "onRedOriginalPhase1Best",
+        originalPhase2: "onRedOriginalPhase2Best",
+        trainingPhase1: "onRedTrainingPhase1Best",
+        trainingPhase2: "onRedTrainingPhase2Best"
+    };
     const volumeSlider = $("volumeSlider");
     const volumeValue = $("volumeValue");
     const joystickSideSelect = $("joystickSide");
     const VOLUME_KEY = "onRedVolume";
     const JOYSTICK_SIDE_KEY = "onRedJoystickSide";
 
-    function readBestScore() {
+    function readScore(key) {
         try {
-            const value = Number(localStorage.getItem("onRedBestScore") || 0);
+            const value = Number(localStorage.getItem(key) || 0);
             return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
         } catch (error) {
-            console.warn("[ON RED] Não foi possível ler o recorde.", error);
+            console.warn("[ON RED] Não foi possível ler o recorde " + key + ".", error);
             return 0;
+        }
+    }
+    function migrateLegacyRecord() {
+        // O recorde antigo era global. Preserva-o como recorde do modo
+        // Original da Fase 1, sem sobrescrever um recorde já existente.
+        try {
+            const legacy = Number(localStorage.getItem("onRedBestScore") || 0);
+            const current = Number(localStorage.getItem(RECORD_KEYS.originalPhase1) || 0);
+            if (Number.isFinite(legacy) && legacy > current && legacy > 0) {
+                localStorage.setItem(RECORD_KEYS.originalPhase1, String(Math.floor(legacy)));
+            }
+        } catch (error) {
+            console.warn("[ON RED] Não foi possível migrar o recorde antigo.", error);
         }
     }
     function formatScore(value) { return String(value).padStart(6, "0"); }
     function refreshRecords() {
-        const score = formatScore(readBestScore());
-        if (bestScore) bestScore.textContent = score;
-        if (recordsBestScore) recordsBestScore.textContent = score;
+        migrateLegacyRecord();
+        const scores = {
+            originalPhase1: formatScore(readScore(RECORD_KEYS.originalPhase1)),
+            originalPhase2: formatScore(readScore(RECORD_KEYS.originalPhase2)),
+            trainingPhase1: formatScore(readScore(RECORD_KEYS.trainingPhase1)),
+            trainingPhase2: formatScore(readScore(RECORD_KEYS.trainingPhase2))
+        };
+        if (bestScore) bestScore.textContent = scores.originalPhase1;
+        const elements = {
+            originalPhase1: $("recordOriginalPhase1"),
+            originalPhase2: $("recordOriginalPhase2"),
+            trainingPhase1: $("recordTrainingPhase1"),
+            trainingPhase2: $("recordTrainingPhase2")
+        };
+        Object.keys(elements).forEach(key => {
+            if (elements[key]) elements[key].textContent = scores[key];
+        });
     }
     function readVolume() {
         try {
@@ -80,21 +112,69 @@
         applyVolume();
     }
     function hideMenu() { if (container) container.classList.add("hidden"); }
-    function startGame() {
-        if (typeof window.startONREDGame !== "function") {
-            console.error("[ON RED] Função de início do jogo não encontrada.");
+    function showRuntimeError(message) {
+        showMenu();
+        let notice = $("runtimeErrorNotice");
+        if (!notice && home) {
+            notice = document.createElement("p");
+            notice.id = "runtimeErrorNotice";
+            notice.setAttribute("role", "alert");
+            notice.style.cssText = "margin:14px auto 0;padding:12px;border:1px solid #FF3948;border-radius:8px;color:#FFD8DC;background:rgba(255,57,72,.12);font:12px/1.5 Arial,sans-serif;max-width:420px;overflow-wrap:anywhere;";
+            home.appendChild(notice);
+        }
+        if (notice) notice.textContent = "NÃO FOI POSSÍVEL INICIAR A FASE. " + message;
+    }
+    window.addEventListener("error", event => {
+        if (!String(event.filename || "").includes("phase2Game.js")) return;
+        console.error("[ON RED] Erro no runtime da Fase 2:", event.error || event.message);
+        try { window.ONREDPhase2Game?.exit(); } catch (exitError) {
+            console.error("[ON RED] Falha ao encerrar o runtime:", exitError);
+        }
+        showRuntimeError(event.message || "Erro ao carregar ou executar a Fase 2.");
+    });
+    function startMode(mode, phase) {
+        const runtime = phase === 2 ? window.ONREDPhase2Game : null;
+        if (phase === 2 && (!runtime || typeof runtime.start !== "function")) {
+            showRuntimeError("O código da Fase 2 não foi carregado. Atualize a página e tente novamente.");
+            console.error("[ON RED] Runtime da Fase 2 não encontrado.");
             return;
         }
+        if (phase === 1 && typeof window.startONREDGame !== "function") {
+            showRuntimeError("O código da Fase 1 não foi carregado. Atualize a página e tente novamente.");
+            console.error("[ON RED] Runtime da Fase 1 não encontrado.");
+            return;
+        }
+        window.ONREDGameMode = { mode, phase };
         hideMenu();
-        window.startONREDGame();
+        try {
+            if (phase === 2) runtime.start();
+            else window.startONREDGame();
+        } catch (error) {
+            console.error("[ON RED] Falha ao iniciar a fase:", error);
+            showRuntimeError(error && error.message ? error.message : "Falha inesperada ao iniciar.");
+        }
+    }
+
+    function handlePhaseVictory(phase) {
+        const selected = window.ONREDGameMode || { mode: "original", phase: 1 };
+        const nextPhase = selected.mode === "training"
+            ? phase
+            : (phase === 1 ? 2 : 1);
+        if (phase === 1 && window.ONREDMainGame) window.ONREDMainGame.exit();
+        if (phase === 2 && window.ONREDPhase2Game) window.ONREDPhase2Game.exit();
+        startMode(selected.mode, nextPhase);
+        return true;
     }
     function initialize() {
         if (!container || !home) {
             console.error("[ON RED] Estrutura do menu não encontrada.");
             return;
         }
-        $("playButton")?.addEventListener("click", startGame);
-        $("phaseOneButton")?.addEventListener("click", startGame);
+        $("playButton")?.addEventListener("click", () => startMode("original", 1));
+        $("phaseOneOriginalButton")?.addEventListener("click", () => startMode("original", 1));
+        $("phaseOneTrainingButton")?.addEventListener("click", () => startMode("training", 1));
+        $("phaseTwoOriginalButton")?.addEventListener("click", () => startMode("original", 2));
+        $("phaseTwoTrainingButton")?.addEventListener("click", () => startMode("training", 2));
         $("phasesButton")?.addEventListener("click", () => openPanel("phasesPanel"));
         $("recordsButton")?.addEventListener("click", () => openPanel("recordsPanel"));
         $("instructionsButton")?.addEventListener("click", () => openPanel("instructionsPanel"));
@@ -115,6 +195,8 @@
         }
         showMenu();
     }
+    window.ONREDModeManager = { handlePhaseVictory, startMode };
     window.ONREDMenu = { initialize, showMenu, hideMenu, refreshRecords };
     initialize();
 })();
+

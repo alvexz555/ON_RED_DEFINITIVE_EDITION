@@ -912,6 +912,39 @@ function updatePerfectObstacles(deltaTime, timerDeltaTime = deltaTime) {
 }
 
 // ==========================================
+// PROVOCAÇÃO DINÂMICA DA TELA DE DERROTA
+// ==========================================
+
+const gameOverTaunts = [
+    { title: "JÁ ACABOU?", subtitle: "Você chegou até aqui. Vai parar agora?" },
+    { title: "ISSO FOI TUDO?", subtitle: "O ON RED ainda não terminou com você." },
+    { title: "QUASE...", subtitle: "Faltou pouco. Mas pouco não conta." },
+    { title: "VAI DEIXAR ASSIM?", subtitle: "Tem certeza de que essa foi sua última tentativa?" },
+    { title: "AINDA TÁ AÍ?", subtitle: "Respira. Você ainda pode voltar." },
+    { title: "MAIS UMA?", subtitle: "A próxima partida pode mudar tudo." }
+];
+let lastGameOverTauntIndex = -1;
+
+function setGameOverTaunt() {
+    const title = document.getElementById("gameOverTitle");
+    const subtitle = document.getElementById("gameOverSubtitle");
+    if (!title || !subtitle) return;
+
+    let index = Math.floor(Math.random() * gameOverTaunts.length);
+    if (gameOverTaunts.length > 1 && index === lastGameOverTauntIndex) {
+        index = (index + 1 + Math.floor(Math.random() * (gameOverTaunts.length - 1))) % gameOverTaunts.length;
+    }
+    lastGameOverTauntIndex = index;
+
+    const taunt = gameOverTaunts[index];
+    title.textContent = taunt.title;
+    title.setAttribute("data-text", taunt.title);
+    subtitle.textContent = taunt.subtitle;
+}
+
+window.ONREDSetGameOverTaunt = setGameOverTaunt;
+
+// ==========================================
 // GAME OVER
 // ==========================================
 
@@ -924,6 +957,7 @@ function triggerGameOver() {
         window.ONREDAudio.stopMusic();
         window.ONREDAudio.play("gameOver");
     }
+    setGameOverTaunt();
     updateReviveOffer();
     if (pauseButton) pauseButton.style.display = "none";
 
@@ -945,8 +979,9 @@ function triggerGameOver() {
         gameOverScreen.setAttribute("aria-hidden", "false");
     }
 
-    // Interstitial somente no intervalo natural após o fim da partida.
-    if (window.ONREDPlaygama && typeof window.ONREDPlaygama.showInterstitialAtNaturalBreak === "function") {
+    // Intersticial somente após o fim da partida, nunca durante gameplay.
+    if (window.ONREDPlaygama &&
+        typeof window.ONREDPlaygama.showInterstitialAtNaturalBreak === "function") {
         window.ONREDPlaygama.showInterstitialAtNaturalBreak();
     }
 }
@@ -962,6 +997,8 @@ function triggerVictory() {
         ? window.ONREDBossSystem.getConfig().victoryBonusScore
         : 5000;
     const finalScore = Math.floor(scoreState.value + bonus);
+
+    if (window.ONREDModeManager && window.ONREDModeManager.handlePhaseVictory(1)) return;
 
     scoreState.value = finalScore;
 
@@ -1552,18 +1589,39 @@ function drawScore() {
             18
         );
 
-        // BARRA DE APRESENTAÇÃO DO BOSS FINAL (FASE 1) — visível a partir de 5.000, pisca em 18.000.
+        // PREPARAÇÃO PARA O BOSS: a barra azul representa a aproximação,
+        // não a vida do chefe. O aviso textual dá contexto ao indicador.
         if (window.ONREDBossSystem) {
             const appearanceFrom = 5000;
             const blinkAt = 18000;
-            const ratio = Math.min(1, scoreState.value / window.ONREDBossSystem.getConfig().triggerScore);
+            const triggerScore = window.ONREDBossSystem.getConfig().triggerScore;
+            const ratio = Math.min(1, scoreState.value / triggerScore);
             if (scoreState.value >= appearanceFrom) {
+                const barWidth = getWorld().width;
+                const bossPhaseNow = window.ONREDBossSystem.getState().phase;
+                ctx.save();
+                ctx.fillStyle = "rgba(48, 55, 67, 0.72)";
+                ctx.fillRect(0, 6, barWidth, 4);
                 ctx.globalAlpha = scoreState.value >= blinkAt
-                    ? (Math.sin(Date.now() / 250) > 0 ? 0.95 : 0.15)
+                    ? (Math.sin(Date.now() / 250) > 0 ? 1 : 0.35)
                     : 0.95;
                 ctx.fillStyle = "#168BFF";
-                ctx.fillRect(0, 6, getWorld().width * ratio, 2);
-                ctx.globalAlpha = 1;
+                ctx.shadowColor = "#168BFF";
+                ctx.shadowBlur = 8;
+                ctx.fillRect(0, 6, barWidth * ratio, 4);
+                ctx.restore();
+
+                if (bossPhaseNow === "IDLE") {
+                    ctx.save();
+                    ctx.fillStyle = "#8CCBFF";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    ctx.font = "bold 10px Arial";
+                    ctx.shadowColor = "#168BFF";
+                    ctx.shadowBlur = 9;
+                    ctx.fillText("O INIMIGO SE APROXIMA", getWorld().width / 2, 44);
+                    ctx.restore();
+                }
             }
         }
     }
@@ -1699,6 +1757,7 @@ function prepareNextEndlessCycle() {
 function resetGame() {
 
     perfectObstacles.length = 0;
+    ObstacleAI.initialize(perfectObstacles);
     if (window.ONREDHexagonSystem) ONREDHexagonSystem.reset();
 
     spawnTimer = 0;
@@ -1757,6 +1816,9 @@ function resetGame() {
 window.startONREDGame = function () {
 
     if (gameStarted) return;
+    const mode = window.ONREDGameMode && window.ONREDGameMode.mode === "training" ? "training" : "original";
+    scoreState.storageKey = mode === "training" ? "onRedTrainingPhase1Best" : "onRedOriginalPhase1Best";
+    loadBestScore();
 
     gameStarted = true;
     gameState = GAME_STATE.PLAYING;
@@ -1779,6 +1841,8 @@ window.startONREDGame = function () {
         requestAnimationFrame(gameLoop);
     }
 };
+
+window.ONREDMainGame = { exit: returnToMainMenu };
 
 // Compatibilidade com menu.js que dispara o evento onred:start.
 document.addEventListener("onred:start", function () {
@@ -1825,7 +1889,7 @@ function reviveONREDGame() {
 
 function restartONREDGame() {
 
-    if (gameState !== GAME_STATE.GAME_OVER && gameState !== GAME_STATE.VICTORY && gameState !== GAME_STATE.PAUSED) return;
+    if (!gameStarted && gameState !== GAME_STATE.GAME_OVER && gameState !== GAME_STATE.VICTORY && gameState !== GAME_STATE.PAUSED) return;
 
     gameStarted = true;
     gameState = GAME_STATE.PLAYING;
@@ -2135,3 +2199,4 @@ document.addEventListener(
 resizeCanvas();
 
 loadBestScore();
+

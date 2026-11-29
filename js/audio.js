@@ -26,6 +26,7 @@
     let unlocked = false;
     const lastPlayed = new Map();
     const activeEffects = new Set();
+    const pausedEffects = new Set();
 
     function volume() {
         return window.ONREDVolume && typeof window.ONREDVolume.get === "function"
@@ -69,14 +70,6 @@
         if (music && music.paused && unlocked) safePlay(music);
     }
 
-    function pauseEffects() {
-        activeEffects.forEach(media => { if (!media.paused) media.pause(); });
-    }
-
-    function resumeEffects() {
-        activeEffects.forEach(media => { if (media.paused) safePlay(media); });
-    }
-
     function stopMusic() {
         if (music) {
             music.pause();
@@ -101,10 +94,27 @@
         activeEffects.add(media);
         media.addEventListener("ended", () => {
             activeEffects.delete(media);
+            pausedEffects.delete(media);
             media.src = "";
         }, { once: true });
         safePlay(media);
         return true;
+    }
+
+    function pauseEffects() {
+        activeEffects.forEach(media => {
+            if (!media.paused) {
+                media.pause();
+                pausedEffects.add(media);
+            }
+        });
+    }
+
+    function resumeEffects() {
+        pausedEffects.forEach(media => {
+            if (activeEffects.has(media) && media.paused) safePlay(media);
+        });
+        pausedEffects.clear();
     }
 
     function unlock() {
@@ -132,10 +142,11 @@
         playMusic,
         pauseMusic,
         resumeMusic,
+        stopMusic,
         pauseEffects,
         resumeEffects,
-        stopMusic,
         unlock,
         getCurrentTrack: () => currentTrack
     };
 })();
+
