@@ -49,6 +49,14 @@
                 reboundSpeed: 420,
                 windowDistance: 105
             },
+            bonus: {
+                firstIn: 3.0,
+                interval: 7.5,
+                lifetime: 2.0,
+                radius: 10,
+                windowDistance: 112,
+                reboundSpeed: 520
+            },
             electric: {
                 interval: 6.8,
                 lifetime: 8.0,
@@ -141,6 +149,8 @@
         defeated: false
     };
     let weapon = null;
+    let bonusWeapon = null;
+    let bonusTimer = CONFIG.pong.bonus.firstIn;
     let electricWeapon = null;
     let electricTrails = [];
     let whiteTimer = CONFIG.pong.white.firstIn;
@@ -181,6 +191,8 @@
             defeated: false
         };
         weapon = null;
+        bonusWeapon = null;
+        bonusTimer = CONFIG.pong.bonus.firstIn;
         electricWeapon = null;
         electricTrails = [];
         whiteTimer = CONFIG.pong.white.firstIn;
@@ -213,6 +225,7 @@
             ray: { ...CONFIG.ray },
             pong: {
                 white: { ...CONFIG.pong.white },
+                bonus: { ...CONFIG.pong.bonus },
                 electric: { ...CONFIG.pong.electric }
             }
         };
@@ -254,6 +267,13 @@
                 for (const key of Object.keys(CONFIG.pong.white)) {
                     if (Number.isFinite(options.pong.white[key]) && options.pong.white[key] > 0) {
                         CONFIG.pong.white[key] = options.pong.white[key];
+                    }
+                }
+            }
+            if (options.pong.bonus) {
+                for (const key of Object.keys(CONFIG.pong.bonus)) {
+                    if (Number.isFinite(options.pong.bonus[key]) && options.pong.bonus[key] > 0) {
+                        CONFIG.pong.bonus[key] = options.pong.bonus[key];
                     }
                 }
             }
@@ -304,6 +324,68 @@
         boss.x = clamp(arena.width / 2 + Math.sin(boss.patrolPhase) * boss.amplitudeX, minX, maxX);
         boss.y = clamp(arena.height * CONFIG.patrolYRatio, minY, maxY);
         boss.patrolPhase += deltaTime * (CONFIG.moveSpeed / Math.max(boss.amplitudeX, 0.0001));
+    }
+
+    function spawnBonusBall(player, arena) {
+        const minDistance = Math.min(arena.width, arena.height) * 0.34;
+        let position = null;
+
+        // Tenta manter a oportunidade longe do jogador, mas sempre dentro da arena.
+        for (let attempt = 0; attempt < 16; attempt++) {
+            const candidate = {
+                x: randomBetween(CONFIG.pong.bonus.radius, Math.max(CONFIG.pong.bonus.radius, arena.width - CONFIG.pong.bonus.radius)),
+                y: randomBetween(CONFIG.pong.bonus.radius, Math.max(CONFIG.pong.bonus.radius, arena.height - CONFIG.pong.bonus.radius))
+            };
+            if (Math.hypot(candidate.x - player.x, candidate.y - player.y) >= minDistance) {
+                position = candidate;
+                break;
+            }
+        }
+
+        if (!position) {
+            position = {
+                x: clamp(player.x < arena.width / 2 ? arena.width - CONFIG.pong.bonus.radius : CONFIG.pong.bonus.radius,
+                    CONFIG.pong.bonus.radius, arena.width - CONFIG.pong.bonus.radius),
+                y: clamp(player.y < arena.height / 2 ? arena.height - CONFIG.pong.bonus.radius : CONFIG.pong.bonus.radius,
+                    CONFIG.pong.bonus.radius, arena.height - CONFIG.pong.bonus.radius)
+            };
+        }
+
+        bonusWeapon = {
+            type: "bonus",
+            kind: "white",
+            state: "ACTIVE",
+            x: position.x,
+            y: position.y,
+            radius: CONFIG.pong.bonus.radius,
+            timer: CONFIG.pong.bonus.lifetime,
+            windowDistance: CONFIG.pong.bonus.windowDistance,
+            reboundSpeed: CONFIG.pong.bonus.reboundSpeed,
+            electric: false
+        };
+    }
+
+    function updateBonusBall(deltaTime) {
+        if (!bonusWeapon) return;
+        if (bonusWeapon.state === "RETURNING") {
+            const dx = boss.x - bonusWeapon.x;
+            const dy = boss.y - bonusWeapon.y;
+            const distance = Math.hypot(dx, dy) || 1;
+            bonusWeapon.vx = (dx / distance) * bonusWeapon.reboundSpeed;
+            bonusWeapon.vy = (dy / distance) * bonusWeapon.reboundSpeed;
+            bonusWeapon.x += bonusWeapon.vx * deltaTime;
+            bonusWeapon.y += bonusWeapon.vy * deltaTime;
+            if (Math.hypot(boss.x - bonusWeapon.x, boss.y - bonusWeapon.y) <= boss.size / 2 + bonusWeapon.radius) {
+                const impact = applyBossDamage(CONFIG.damagePerParry);
+                bonusWeapon = null;
+                return impact;
+            }
+            return null;
+        }
+
+        bonusWeapon.timer -= deltaTime;
+        if (bonusWeapon.timer <= 0) bonusWeapon = null;
+        return null;
     }
 
     function fireWhite(player) {
@@ -664,6 +746,15 @@
 
         if (weapon && weapon.state === "CONSUMED") weapon = null;
 
+        // A oportunidade bônus tem relógio próprio e não substitui o Pong normal.
+        if (!bonusWeapon) {
+            bonusTimer -= deltaTime;
+            if (bonusTimer <= 0) {
+                spawnBonusBall(player, arena);
+                bonusTimer = CONFIG.pong.bonus.interval;
+            }
+        }
+
         // Os relógios avançam em paralelo: o Pong elétrico pode coexistir
         // com a explosão A/C ou com o Pong branco.
         whiteTimer -= deltaTime;
@@ -690,6 +781,8 @@
         if (electricWeapon || electricTrails.length) {
             updateElectric(deltaTime, player, health, collision, arena);
         }
+
+        updateBonusBall(deltaTime);
 
         const bossBody = { x: boss.x, y: boss.y, state: "ACTIVE", kind: "boss" };
         if (collision && collision.checkCollisions(player, [bossBody], boss.size)) {
@@ -751,23 +844,30 @@
 
     function tryParry(player) {
         if (phase !== "FIGHT") return { applied: false, reason: "phase" };
-        if (!weapon || weapon.type !== "white" || weapon.state !== "ACTIVE") {
-            return { applied: false, reason: "no_target" };
+
+        // Prioriza o Pong normal quando as duas oportunidades estão ao alcance.
+        if (weapon && weapon.type === "white" && weapon.state === "ACTIVE") {
+            const distance = Math.hypot(player.x - weapon.x, player.y - weapon.y);
+            const approaching = (weapon.vx * (player.x - weapon.x) + weapon.vy * (player.y - weapon.y)) > 0;
+            if (distance <= weapon.windowDistance && approaching) {
+                weapon.state = "RETURNING";
+                weapon.parried = true;
+                return { applied: true, returning: true, hp: boss.hp, maxHP: boss.maxHP, defeated: false };
+            }
         }
 
-        const distance = Math.hypot(player.x - weapon.x, player.y - weapon.y);
-        const speed = Math.hypot(weapon.vx, weapon.vy) || 1;
-        const approaching = (weapon.vx * (player.x - weapon.x) + weapon.vy * (player.y - weapon.y)) > 0;
+        // A bônus fica distante e dura pouco: basta alcançar sua janela e ativar
+        // o Perfect Timing; não exige que a bola esteja vindo na direção do jogador.
+        if (bonusWeapon && bonusWeapon.state === "ACTIVE") {
+            const distance = Math.hypot(player.x - bonusWeapon.x, player.y - bonusWeapon.y);
+            if (distance <= bonusWeapon.windowDistance) {
+                bonusWeapon.state = "RETURNING";
+                bonusWeapon.parried = true;
+                return { applied: true, returning: true, bonus: true, hp: boss.hp, maxHP: boss.maxHP, defeated: false };
+            }
+        }
 
-        if (distance > weapon.windowDistance) return { applied: false, reason: "out_of_range" };
-        if (!approaching) return { applied: false, reason: "not_approaching" };
-
-        weapon.state = "RETURNING";
-        weapon.parried = true;
-        // O projétil rebatido retorna contra o Boss (requisito da ordem original);
-        // o dano é registrado no impacto, uma única vez.
-
-        return { applied: true, returning: true, hp: boss.hp, maxHP: boss.maxHP, defeated: false };
+        return { applied: false, reason: weapon || bonusWeapon ? "out_of_range" : "no_target" };
     }
 
     function applyBossDamage(amount) {
@@ -775,6 +875,7 @@
         const defeated = boss.hp <= 0;
         if (defeated) {
             electricWeapon = null;
+            bonusWeapon = null;
             electricTrails = [];
             phase = "DEFEATED";
             phaseTimer = CONFIG.defeatDuration;
@@ -818,6 +919,24 @@
                 ctx.arc(weapon.x, weapon.y, weapon.radius + 7, 0, Math.PI * 2);
                 ctx.stroke();
             }
+            ctx.restore();
+        }
+
+        if (bonusWeapon && bonusWeapon.state === "ACTIVE") {
+            const pulse = 0.72 + Math.sin(Date.now() / 75) * 0.22;
+            ctx.save();
+            ctx.globalAlpha = pulse;
+            ctx.shadowColor = "#FFFFFF";
+            ctx.shadowBlur = 22;
+            ctx.beginPath();
+            ctx.arc(bonusWeapon.x, bonusWeapon.y, bonusWeapon.radius, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.strokeStyle = "#8CCBFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(bonusWeapon.x, bonusWeapon.y, bonusWeapon.radius + 6, 0, Math.PI * 2);
+            ctx.stroke();
             ctx.restore();
         }
 
@@ -875,7 +994,7 @@
         ctx.strokeRect(boss.x - boss.size / 2, boss.y - boss.size / 2, boss.size, boss.size);
         ctx.restore();
 
-        if (weapon || electricWeapon || electricTrails.length) drawWeapon(ctx, canvas);
+        if (weapon || bonusWeapon || electricWeapon || electricTrails.length) drawWeapon(ctx, canvas);
         if (electrifiedTimer > 0 && player) {
             const pulse = 0.78 + Math.sin(Date.now() / 95) * 0.18;
             ctx.save();
@@ -1013,6 +1132,7 @@
             }
             : null;
         const weaponCopy = cloneWeapon(weapon);
+        const bonusWeaponCopy = cloneWeapon(bonusWeapon);
         const electricWeaponCopy = cloneWeapon(electricWeapon);
         return {
             phase,
@@ -1020,6 +1140,7 @@
             fightTimer,
             boss: { ...boss },
             weapon: weaponCopy,
+            bonusWeapon: bonusWeaponCopy,
             electricWeapon: electricWeaponCopy,
             electricTrails: electricTrails.map(trail => ({ ...trail })),
             electrifiedTimer,
