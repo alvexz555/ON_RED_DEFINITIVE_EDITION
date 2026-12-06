@@ -460,39 +460,14 @@ button {
 }
 
 .revive-offer {
-    position: relative;
-    isolation: isolate;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 19px 16px 16px;
-    overflow: hidden;
-    border: 1px solid rgba(49, 157, 255, .58);
-    border-radius: 12px;
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(31, 133, 220, .22), transparent 72%),
-        linear-gradient(155deg, rgba(15, 39, 62, .96), rgba(7, 17, 29, .98));
-    box-shadow:
-        0 12px 32px rgba(0, 0, 0, .28),
-        inset 0 1px 0 rgba(255, 255, 255, .07),
-        0 0 22px rgba(22, 139, 255, .09);
+    gap: 10px;
 }
 
-.revive-offer::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: -48px;
-    left: 50%;
-    width: 150px;
-    height: 90px;
-    transform: translateX(-50%);
-    border-radius: 50%;
-    background: rgba(22, 139, 255, .13);
-    filter: blur(25px);
-}
+
 
 .revive-offer-label {
     display: inline-flex;
@@ -529,29 +504,18 @@ button {
     line-height: 1.55;
 }
 
+/* O botão de reviver reutiliza exatamente a linguagem visual do retry. */
 .revive-button {
-    min-height: 52px;
-    border: 1px solid #36A7FF;
-    border-radius: 8px;
-    color: #FFFFFF;
-    background: linear-gradient(180deg, #197CC4, #10558D);
-    box-shadow:
-        0 5px 16px rgba(0, 103, 190, .24),
-        inset 0 1px 0 rgba(255, 255, 255, .18);
-    letter-spacing: 1.5px;
-}
-
-.revive-button:hover {
-    background: linear-gradient(180deg, #238FDC, #1467A8);
+    min-height: 55px;
 }
 
 .revive-button:focus-visible {
-    outline: 2px solid #A7DEFF;
+    outline: 2px solid #FFFFFF;
     outline-offset: 3px;
 }
 
 .revive-button span {
-    font-size: 19px;
+    font-size: 22px;
     line-height: 1;
 }
 
@@ -741,4 +705,623 @@ button {
         font-size: 10px;
         letter-spacing: 1px;
     }
+}
+
+
+/* ==========================================
+   CINEMATIC TRANSITION · PHASE 1 → PHASE 2
+========================================== */
+.phase-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    color: #fff;
+    background:
+        radial-gradient(ellipse at 50% 44%, rgba(116, 13, 28, .28), transparent 48%),
+        #05070c;
+}
+.phase-transition.is-active {
+    visibility: visible;
+    opacity: 1;
+    animation: transitionSceneIn .45s ease-out both;
+}
+
+.phase-transition.is-active .transition-energy-field { animation: energyFieldBuild 6.4s ease-in-out both; }
+.phase-transition.is-active .transition-orb-wrap { animation: orbDash 6.4s cubic-bezier(.2,.7,.18,1) both; }
+.phase-transition.is-active .transition-orb { animation: orbOverload 6.4s ease-in-out both; }
+.phase-transition.is-active .transition-orb-core { animation: orbCore 6.4s ease-in-out both; }
+.phase-transition.is-active .transition-ring-one { animation: ringPulse 1.45s .5s ease-out infinite; }
+.phase-transition.is-active .transition-ring-two { animation: ringPulse 1.45s 1.15s ease-out infinite; }
+.phase-transition.is-active .transition-dash-trail { animation: dashTrail .8s 5.45s ease-out both; }
+.phase-transition.is-active .transition-lightning { animation: lightningStrike .72s ease-out infinite; }
+.phase-transition.is-active .transition-lightning-one { --bolt-angle: -58deg; animation-delay: 4.15s; }
+.phase-transition.is-active .transition-lightning-two { --bolt-angle: -25deg; animation-delay: 4.35s; }
+.phase-transition.is-active .transition-lightning-three { --bolt-angle: 18deg; animation-delay: 4.05s; }
+.phase-transition.is-active .transition-lightning-four { --bolt-angle: 52deg; animation-delay: 4.45s; }
+.phase-transition.is-active .transition-lightning-five { --bolt-angle: 88deg; animation-delay: 4.25s; }
+.phase-transition.is-active .transition-copy { animation: transitionCopyIn .7s 4.65s ease-out forwards; }
+.phase-transition.is-active .transition-flash { animation: transitionFlash .5s 5.35s ease-out both; }
+
+.phase-transition.is-revealing {
+    animation: transitionSceneOut .9s ease-in both;
+}
+.transition-vignette {
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(ellipse at center, transparent 8%, rgba(0,0,0,.88) 75%);
+}
+.transition-energy-field {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: min(92vw, 580px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.45);
+    background: repeating-conic-gradient(from 0deg, transparent 0 7deg, rgba(255,48,48,.22) 8deg 9deg, transparent 10deg 17deg);
+    filter: blur(1.5px);
+}
+.transition-orb-wrap {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: clamp(82px, 22vw, 132px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+}
+.transition-orb {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #ffb0b0 0 5%, #f0444e 22%, #a90c20 68%, #39030d 100%);
+    box-shadow: 0 0 22px rgba(255,45,57,.62), 0 0 62px rgba(255,30,48,.34), inset -10px -12px 20px rgba(0,0,0,.35);
+}
+.transition-orb-core {
+    position: absolute;
+    inset: 25%;
+    border-radius: 50%;
+    background: rgba(255,255,255,.18);
+    filter: blur(8px);
+}
+.transition-ring {
+    position: absolute;
+    inset: -25%;
+    border: 2px solid rgba(255,75,83,.5);
+    border-radius: 50%;
+    opacity: 0;
+}
+.transition-dash-trail {
+    position: absolute;
+    top: 43%;
+    right: 72%;
+    width: 0;
+    height: 18%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #58bfff, #fff);
+    filter: blur(5px);
+    box-shadow: 0 0 22px #168bff;
+    opacity: 0;
+}
+.transition-lightning {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: 3px;
+    height: clamp(55px, 17vw, 105px);
+    opacity: 0;
+    transform-origin: 50% 0;
+    background: linear-gradient(to bottom, #fff 0%, #76d5ff 38%, rgba(30,137,255,0) 100%);
+    filter: drop-shadow(0 0 5px #36aaff) drop-shadow(0 0 12px #168bff);
+    clip-path: polygon(45% 0,100% 0,58% 38%,90% 38%,18% 100%,38% 48%,8% 48%);
+}
+.transition-copy {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 70%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(14px);
+}
+.transition-kicker {
+    color: #58bfff;
+    font-size: clamp(9px, 2.5vw, 11px);
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+.transition-copy h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(30px, 9vw, 46px);
+    font-weight: 900;
+    letter-spacing: clamp(3px, 1vw, 7px);
+    text-shadow: 0 0 18px rgba(88,191,255,.7), 0 0 38px rgba(22,139,255,.38);
+}
+.transition-subtitle {
+    color: #b8c9dc;
+    font-size: clamp(8px, 2.2vw, 10px);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+.transition-flash {
+    position: absolute;
+    inset: 0;
+    background: #eaf8ff;
+    opacity: 0;
+}
+@keyframes transitionSceneIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes transitionSceneOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes energyFieldBuild {
+    0%, 12% { opacity: 0; transform: translate(-50%, -50%) scale(.45) rotate(0); }
+    32% { opacity: .95; transform: translate(-50%, -50%) scale(.9) rotate(100deg); }
+    68% { opacity: .7; transform: translate(-50%, -50%) scale(1.2) rotate(235deg); }
+    100% { opacity: .18; transform: translate(-50%, -50%) scale(1.55) rotate(360deg); }
+}
+@keyframes orbOverload {
+    0%, 20% { filter: brightness(.9); transform: scale(.82); }
+    30% { filter: brightness(1.35); transform: scale(1.08); }
+    43% { filter: brightness(.75); transform: scale(.92); }
+    57% { filter: brightness(1.5); transform: scale(1.13); }
+    68%, 100% {
+        background: radial-gradient(circle at 34% 28%, #fff 0 18%, #f2fbff 55%, #a9ddff 100%);
+        box-shadow: 0 0 30px #fff, 0 0 82px rgba(88,191,255,.98), 0 0 145px rgba(22,139,255,.62);
+        filter: brightness(1.18);
+        transform: scale(1);
+    }
+}
+@keyframes orbCore {
+    0%, 45% { opacity: .16; transform: scale(.75); }
+    58%, 100% { opacity: 1; transform: scale(1.35); background: #fff; }
+}
+@keyframes ringPulse {
+    0% { opacity: 0; transform: scale(.62); }
+    28% { opacity: .9; }
+    100% { opacity: 0; transform: scale(1.95); }
+}
+@keyframes lightningStrike {
+    0%, 100% { opacity: 0; transform: rotate(var(--bolt-angle)) scaleY(.45); }
+    18% { opacity: .95; }
+    42% { opacity: .15; transform: rotate(var(--bolt-angle)) scaleY(1.12); }
+    58% { opacity: .85; }
+    76% { opacity: 0; transform: rotate(var(--bolt-angle)) scaleY(.7); }
+}
+@keyframes transitionFlash { 0%, 35% { opacity: 0; } 48% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes dashTrail {
+    0% { opacity: 0; width: 0; }
+    18% { opacity: 1; width: 65vw; }
+    100% { opacity: 0; width: 100vw; transform: translateX(-20vw); }
+}
+@keyframes orbDash {
+    0%, 84% { transform: translate(-50%, -50%); }
+    91% { transform: translate(38vw, -50%) scale(.78); }
+    100% { transform: translate(38vw, -50%) scale(.78); }
+}
+@keyframes transitionCopyIn { to { opacity: 1; transform: translateY(0); } }
+/* A cutscene é uma sequência narrativa essencial. Não deve ser
+   comprimida para um único quadro em dispositivos com movimento reduzido. */
+
+
+/* ==========================================
+   CINEMATIC TRANSITION · PHASE 2 → SUCÇÃO
+   Independent overlay: does not alter Phase 1's transition.
+========================================== */
+.phase-suction-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 151;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    color: #fff;
+    background: #05070c;
+}
+.phase-suction-transition.is-active {
+    visibility: visible;
+    opacity: 1;
+    animation: suctionSceneIn .45s ease-out both;
+}
+.suction-transition-vignette {
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(ellipse at center, transparent 8%, rgba(0,0,0,.88) 76%);
+}
+.suction-zone {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: min(70vw, 360px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.18);
+    background: radial-gradient(circle, rgba(5,8,14,.98) 0 13%, rgba(17,91,153,.32) 24%, rgba(16,126,218,.1) 49%, transparent 70%);
+    filter: drop-shadow(0 0 22px rgba(22,139,255,.45));
+}
+.suction-zone-ring {
+    position: absolute;
+    inset: 8%;
+    border: 2px solid rgba(88,191,255,.75);
+    border-radius: 50%;
+    box-shadow: 0 0 16px rgba(22,139,255,.55), inset 0 0 18px rgba(22,139,255,.25);
+}
+.suction-zone-ring-one { transform: rotate(0deg) scaleX(.72); }
+.suction-zone-ring-two { inset: 20%; border-color: rgba(210,242,255,.62); transform: rotate(55deg) scaleX(.72); }
+.suction-zone-core {
+    position: absolute;
+    inset: 39%;
+    border-radius: 50%;
+    background: #02050a;
+    box-shadow: 0 0 24px 12px rgba(22,139,255,.38);
+}
+.suction-transition-ball {
+    position: absolute;
+    left: 18%;
+    top: 43%;
+    width: clamp(28px, 7vw, 42px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0;
+    background: radial-gradient(circle at 32% 27%, #fff 0 18%, #edf2f7 62%, #aab5c2 100%);
+    box-shadow: 0 0 14px rgba(255,255,255,.55), inset -4px -5px 8px rgba(40,55,70,.16);
+}
+.phase-suction-transition.is-active .suction-zone {
+    animation: suctionZoneBuild 7.2s ease-in-out both;
+}
+.phase-suction-transition.is-active .suction-zone-ring-one {
+    animation: suctionRingSpin 3.2s linear infinite;
+}
+.phase-suction-transition.is-active .suction-zone-ring-two {
+    animation: suctionRingSpinReverse 2.4s linear infinite;
+}
+.phase-suction-transition.is-active .suction-transition-ball {
+    animation: suctionBallTeleport 7.5s cubic-bezier(.25,.7,.2,1) both;
+}
+.phase-suction-transition.is-active .suction-teleport-flash {
+    animation: suctionTeleportFlash .8s 3.95s ease-out both;
+}
+.phase-suction-transition.is-active .suction-transition-copy {
+    animation: suctionCopyIn .7s 14.1s ease-out forwards;
+}
+.suction-teleport-flash {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: 30vmax;
+    height: 30vmax;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.1);
+    background: radial-gradient(circle, #fff 0 3%, #a9e5ff 12%, rgba(22,139,255,.72) 30%, transparent 70%);
+    filter: blur(2px);
+}
+.suction-transition-copy {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 70%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(14px);
+}
+.suction-transition-copy h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(32px, 9vw, 48px);
+    font-weight: 900;
+    letter-spacing: clamp(3px, 1vw, 7px);
+    text-shadow: 0 0 18px rgba(88,191,255,.7), 0 0 38px rgba(22,139,255,.38);
+}
+.suction-transition-copy span {
+    color: #b8c9dc;
+    font-size: clamp(10px, 2.8vw, 13px);
+    font-weight: 800;
+    letter-spacing: .4px;
+}
+@keyframes suctionSceneIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes suctionZoneBuild {
+    0%, 12% { opacity: 0; transform: translate(-50%,-50%) scale(.18); }
+    23% { opacity: 1; transform: translate(-50%,-50%) scale(.78); }
+    48% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    66% { opacity: .92; transform: translate(-50%,-50%) scale(1.12); }
+    80%, 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.3); }
+}
+@keyframes suctionRingSpin { to { transform: rotate(360deg) scaleX(.72); } }
+@keyframes suctionRingSpinReverse { to { transform: rotate(-305deg) scaleX(.72); } }
+@keyframes suctionBallTeleport {
+    0%, 10% { opacity: 0; transform: translate(0,0) scale(1); }
+    15% { opacity: 1; transform: translate(0,0) scale(1); }
+    49% { opacity: 1; transform: translate(29vw,0) scale(.88); }
+    56% { opacity: 0; transform: translate(32vw,0) scale(.18); }
+    64% { opacity: 1; transform: translate(56vw,0) scale(1); }
+    78%, 100% { opacity: 1; transform: translate(56vw,0) scale(1); }
+}
+@keyframes suctionTeleportFlash {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.1); }
+    24% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1.7); }
+}
+@keyframes suctionCopyIn { to { opacity: 1; transform: translateY(0); } }
+
+
+/* SUCTION CUTSCENE REWORK · gravity well */
+.phase-suction-transition{background:radial-gradient(ellipse at 50% 43%,rgba(13,35,58,.32),transparent 48%),#030509}
+.suction-transition-vignette{background:radial-gradient(ellipse at 50% 43%,transparent 12%,rgba(0,0,0,.72) 68%,#000 100%)}
+.suction-zone{width:min(94vw,620px);background:radial-gradient(ellipse at center,#000 0 8%,rgba(1,5,12,.98) 13%,rgba(8,28,48,.86) 18%,rgba(20,93,145,.28) 29%,rgba(13,64,107,.13) 47%,transparent 69%);filter:drop-shadow(0 0 34px rgba(26,116,190,.35))}
+.suction-zone::before,.suction-zone::after{content:"";position:absolute;inset:13%;border-radius:50%;pointer-events:none}
+.suction-zone::before{border:2px solid rgba(102,190,244,.44);transform:rotate(-18deg) scaleY(.34);box-shadow:0 0 18px rgba(44,151,224,.24),inset 0 0 18px rgba(44,151,224,.16)}
+.suction-zone::after{inset:4% 17%;border:1px solid rgba(113,198,255,.22);transform:rotate(32deg) scaleY(.58);box-shadow:0 0 24px rgba(31,128,204,.2)}
+.suction-zone-ring{inset:10%;border-color:rgba(100,190,255,.36);box-shadow:0 0 22px rgba(22,139,255,.25),inset 0 0 22px rgba(22,139,255,.12)}
+.suction-zone-ring-one{transform:rotate(-22deg) scaleY(.42)}
+.suction-zone-ring-two{inset:23% 8%;border-color:rgba(197,231,255,.48);transform:rotate(58deg) scaleY(.52)}
+.suction-zone-core{inset:auto;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#000 0 56%,#020914 68%,rgba(10,35,57,.8) 78%,transparent 100%);box-shadow:0 0 0 5px rgba(2,8,16,.72),0 0 24px 12px rgba(5,18,32,.9),0 0 48px 18px rgba(25,111,176,.25)}
+.suction-transition-ball{left:10%;width:clamp(34px,8vw,52px);z-index:2;will-change:transform,opacity,filter}
+.phase-suction-transition.is-active .suction-zone{animation:suctionZoneBuild 14s cubic-bezier(.18,.72,.2,1) both}
+.phase-suction-transition.is-active .suction-zone-ring-one{animation:suctionRingSpin 5s linear infinite}
+.phase-suction-transition.is-active .suction-zone-ring-two{animation:suctionRingSpinReverse 4s linear infinite}
+.phase-suction-transition.is-active .suction-transition-ball{animation:suctionBallTeleport 14s cubic-bezier(.18,.72,.2,1) both}
+.phase-suction-transition.is-active .suction-teleport-flash{animation:suctionTeleportFlash .55s 5.35s ease-out both}
+.suction-teleport-flash{width:clamp(100px,24vw,220px);height:auto;aspect-ratio:1;background:radial-gradient(circle,rgba(255,255,255,.96) 0 2%,rgba(167,225,255,.7) 7%,rgba(37,144,220,.28) 19%,transparent 55%);box-shadow:0 0 28px rgba(95,190,255,.35);filter:blur(1px)}
+@keyframes suctionZoneBuild{0%,8%{opacity:0;transform:translate(-50%,-50%) scale(.12)}25%{opacity:.72;transform:translate(-50%,-50%) scale(.72)}48%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}86%,100%{opacity:.82;transform:translate(-50%,-50%) scale(1.12)}}
+@keyframes suctionRingSpin{to{transform:rotate(338deg) scaleY(.42)}}
+@keyframes suctionRingSpinReverse{to{transform:rotate(-302deg) scaleY(.52)}}
+@keyframes suctionBallTeleport{0%,12%{opacity:0;transform:translate(0,0) scale(1)}16%{opacity:1;transform:translate(0,0) scale(1)}34%{opacity:1;transform:translate(8vw,0) scale(.98)}48%{opacity:1;transform:translate(21vw,-1vh) scale(.9) rotate(80deg)}57%{opacity:1;transform:translate(31vw,1vh) scale(.72,.86) rotate(210deg);filter:blur(.4px)}64%{opacity:.9;transform:translate(38vw,0) scale(.28,.62) rotate(420deg);filter:blur(1.4px)}68%{opacity:0;transform:translate(40vw,0) scale(.04);filter:blur(4px)}74%{opacity:1;transform:translate(57vw,0) scale(.82);filter:blur(0)}82%,100%{opacity:1;transform:translate(57vw,0) scale(1)}}
+@keyframes suctionTeleportFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}18%{opacity:.9;transform:translate(-50%,-50%) scale(.48)}52%{opacity:.32;transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.18)}}
+
+
+/* SUCTION CUTSCENE · vortex collapse and exit teleport */
+.phase-suction-transition.is-active .suction-zone{
+  animation:suctionZoneBuild 14s cubic-bezier(.18,.72,.2,1) both;
+}
+.phase-suction-transition.is-active .suction-zone-ring-one,
+.phase-suction-transition.is-active .suction-zone-ring-two{
+  animation:suctionRingsCollapse 14s linear both;
+}
+.phase-suction-transition.is-active .suction-transition-ball{
+  animation:suctionBallExitTeleport 14s cubic-bezier(.18,.72,.2,1) both;
+}
+@keyframes suctionZoneBuild{
+  0%,8%{opacity:0;transform:translate(-50%,-50%) scale(.12)}
+  25%{opacity:.72;transform:translate(-50%,-50%) scale(.72)}
+  48%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}
+  78%{opacity:.8;transform:translate(-50%,-50%) scale(.72)}
+  84%{opacity:.25;transform:translate(-50%,-50%) scale(.2)}
+  87%,100%{opacity:0;transform:translate(-50%,-50%) scale(.02)}
+}
+@keyframes suctionRingsCollapse{
+  0%{opacity:0}
+  25%{opacity:.65}
+  48%,68%{opacity:1}
+  78%{opacity:.7}
+  86%{opacity:.18}
+  92%,100%{opacity:0}
+  from{transform:rotate(-22deg) scaleY(.42)}
+  to{transform:rotate(338deg) scaleY(.02)}
+}
+@keyframes suctionBallExitTeleport{
+  0%,12%{opacity:0;left:10%;transform:translate(0,0) scale(1)}
+  16%{opacity:1;left:10%;transform:translate(0,0) scale(1)}
+  34%{opacity:1;left:10%;transform:translate(8vw,0) scale(.98)}
+  48%{opacity:1;left:10%;transform:translate(21vw,-1vh) scale(.9) rotate(80deg)}
+  57%{opacity:1;left:10%;transform:translate(31vw,1vh) scale(.72,.86) rotate(210deg);filter:blur(.4px)}
+  64%{opacity:.9;left:10%;transform:translate(38vw,0) scale(.28,.62) rotate(420deg);filter:blur(1.4px)}
+  68%,78%{opacity:0;left:10%;transform:translate(40vw,0) scale(.02);filter:blur(4px)}
+  84%{opacity:0;left:50%;transform:translate(38vw,0) scale(.02);filter:blur(3px)}
+  87%{opacity:1;left:50%;transform:translate(38vw,0) scale(.82);filter:blur(0)}
+  92%,100%{opacity:1;left:50%;transform:translate(38vw,0) scale(1)}
+}
+
+
+/* SUCTION CUTSCENE · richer vortex flow and centered exit */
+.suction-zone::before,
+.suction-zone::after{
+  border:0;
+  background:
+    conic-gradient(from 12deg,
+      transparent 0deg 28deg,
+      rgba(100,190,255,.04) 38deg,
+      rgba(105,199,255,.72) 58deg,
+      rgba(30,112,184,.12) 82deg,
+      transparent 105deg 158deg,
+      rgba(150,220,255,.5) 184deg,
+      rgba(30,115,190,.08) 210deg,
+      transparent 238deg 292deg,
+      rgba(70,165,230,.42) 318deg,
+      transparent 344deg);
+  -webkit-mask:radial-gradient(ellipse,transparent 0 31%,#000 39% 58%,transparent 72%);
+  mask:radial-gradient(ellipse,transparent 0 31%,#000 39% 58%,transparent 72%);
+  filter:blur(1.2px);
+  box-shadow:none;
+}
+.suction-zone::before{
+  inset:5% 10%;
+  transform:rotate(-18deg) scaleY(.48);
+}
+.suction-zone::after{
+  inset:14% 2%;
+  transform:rotate(42deg) scaleY(.34);
+  opacity:.72;
+  filter:blur(2.2px);
+}
+.phase-suction-transition.is-active .suction-zone::before{
+  animation:suctionFlowOne 3.1s linear infinite;
+}
+.phase-suction-transition.is-active .suction-zone::after{
+  animation:suctionFlowTwo 4.4s linear infinite;
+}
+.phase-suction-transition.is-active .suction-zone-ring-one{
+  animation:suctionRingCollapseOne 14s linear both;
+}
+.phase-suction-transition.is-active .suction-zone-ring-two{
+  animation:suctionRingCollapseTwo 14s linear both;
+}
+.phase-suction-transition.is-active .suction-transition-ball{
+  animation:suctionBallExitCentered 14s cubic-bezier(.18,.72,.2,1) both;
+}
+@keyframes suctionFlowOne{
+  0%{transform:rotate(-18deg) scaleY(.48)}
+  100%{transform:rotate(342deg) scaleY(.48)}
+}
+@keyframes suctionFlowTwo{
+  0%{transform:rotate(42deg) scaleY(.34)}
+  100%{transform:rotate(-318deg) scaleY(.34)}
+}
+@keyframes suctionRingCollapseOne{
+  0%{opacity:0;transform:rotate(-22deg) scaleY(.42)}
+  25%{opacity:.65}
+  48%,68%{opacity:1}
+  78%{opacity:.7}
+  86%{opacity:.18}
+  92%,100%{opacity:0;transform:rotate(338deg) scaleY(.02)}
+}
+@keyframes suctionRingCollapseTwo{
+  0%{opacity:0;transform:rotate(58deg) scaleY(.52)}
+  25%{opacity:.5}
+  48%,68%{opacity:.82}
+  78%{opacity:.58}
+  86%{opacity:.12}
+  92%,100%{opacity:0;transform:rotate(-302deg) scaleY(.02)}
+}
+@keyframes suctionBallExitCentered{
+  0%,12%{opacity:0;left:10%;transform:translate(0,0) scale(1)}
+  16%{opacity:1;left:10%;transform:translate(0,0) scale(1)}
+  34%{opacity:1;left:10%;transform:translate(8vw,0) scale(.98)}
+  48%{opacity:1;left:10%;transform:translate(21vw,-1vh) scale(.9) rotate(80deg)}
+  57%{opacity:1;left:10%;transform:translate(31vw,1vh) scale(.72,.86) rotate(210deg);filter:blur(.4px)}
+  64%{opacity:.9;left:10%;transform:translate(38vw,0) scale(.28,.62) rotate(420deg);filter:blur(1.4px)}
+  68%,78%{opacity:0;left:10%;transform:translate(40vw,0) scale(.02);filter:blur(4px)}
+  84%{opacity:0;left:10%;transform:translate(40vw,0) scale(.02);filter:blur(3px)}
+  87%{opacity:1;left:10%;transform:translate(57vw,0) scale(.82);filter:blur(0)}
+  92%,100%{opacity:1;left:10%;transform:translate(57vw,0) scale(1)}
+}
+
+
+/* SUCTION CUTSCENE · remove thin outlined rings, keep the vortex flow */
+.phase-suction-transition .suction-zone-ring{
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+
+/* SUCTION CUTSCENE · charged ball teleports above the phase title */
+.phase-suction-transition.is-active .suction-transition-ball{
+  animation:suctionBallChargeAndRise 14s cubic-bezier(.18,.72,.2,1) both;
+}
+@keyframes suctionBallChargeAndRise{
+  0%,12%{opacity:0;left:10%;top:43%;transform:translate(0,0) scale(1);filter:none}
+  16%{opacity:1;left:10%;top:43%;transform:translate(0,0) scale(1);filter:none}
+  34%{opacity:1;left:10%;top:43%;transform:translate(8vw,0) scale(.98)}
+  48%{opacity:1;left:10%;top:42%;transform:translate(21vw,-1vh) scale(.9) rotate(80deg)}
+  57%{opacity:1;left:10%;top:44%;transform:translate(31vw,1vh) scale(.72,.86) rotate(210deg);filter:blur(.4px)}
+  64%{opacity:.9;left:10%;top:43%;transform:translate(38vw,0) scale(.28,.62) rotate(420deg);filter:blur(1.4px)}
+  68%,78%{opacity:0;left:10%;top:43%;transform:translate(40vw,0) scale(.02);filter:blur(4px)}
+  84%{opacity:0;left:10%;top:43%;transform:translate(40vw,0) scale(.02);filter:blur(3px)}
+  87%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(.82);filter:drop-shadow(0 0 5px rgba(75,180,255,.8))}
+  90%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(1.12);background:radial-gradient(circle at 32% 27%,#fff 0 12%,#a9eaff 34%,#168bff 72%,#07509b 100%);box-shadow:0 0 12px 5px rgba(85,190,255,.9),0 0 30px 14px rgba(22,139,255,.72),inset 0 0 10px rgba(255,255,255,.95)}
+  93%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(1.2);background:radial-gradient(circle at 32% 27%,#fff 0 12%,#a9eaff 34%,#168bff 72%,#07509b 100%);box-shadow:0 0 18px 8px rgba(85,190,255,1),0 0 42px 20px rgba(22,139,255,.85),inset 0 0 12px #fff}
+  95%{opacity:0;left:10%;top:43%;transform:translate(57vw,0) scale(1.8);filter:blur(5px)}
+  96%{opacity:0;left:calc(50% - 21px);top:62%;transform:translate(0,0) scale(.25);filter:blur(3px)}
+  97%{opacity:1;left:calc(50% - 21px);top:62%;transform:translate(0,0) scale(1.18);background:radial-gradient(circle at 32% 27%,#fff 0 12%,#a9eaff 34%,#168bff 72%,#07509b 100%);box-shadow:0 0 18px 8px rgba(85,190,255,1),0 0 42px 20px rgba(22,139,255,.9),inset 0 0 12px #fff}
+  100%{opacity:1;left:calc(50% - 21px);top:62%;transform:translate(0,0) scale(1);background:radial-gradient(circle at 32% 27%,#fff 0 12%,#a9eaff 34%,#168bff 72%,#07509b 100%);box-shadow:0 0 14px 6px rgba(85,190,255,.95),0 0 34px 16px rgba(22,139,255,.8),inset 0 0 10px #fff}
+}
+.phase-suction-transition.is-active .suction-title-flash{
+  animation:suctionTitleFlash .72s 13.55s ease-out both;
+}
+.suction-title-flash{
+  position:absolute;
+  left:50%;
+  top:64%;
+  width:clamp(110px,32vw,250px);
+  aspect-ratio:1;
+  border-radius:50%;
+  opacity:0;
+  transform:translate(-50%,-50%) scale(.12);
+  pointer-events:none;
+  background:radial-gradient(circle,#fff 0 4%,#c9f2ff 12%,rgba(65,174,255,.92) 28%,rgba(22,139,255,.38) 52%,transparent 72%);
+  filter:blur(1px);
+}
+@keyframes suctionTitleFlash{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  55%{opacity:.78;transform:translate(-50%,-50%) scale(1.38)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}
+}
+
+
+/* SUCTION CUTSCENE · charge only after the ball has fully exited the vortex */
+.phase-suction-transition.is-active .suction-transition-ball{
+  animation:suctionBallChargeAfterExit 14s cubic-bezier(.18,.72,.2,1) both;
+}
+@keyframes suctionBallChargeAfterExit{
+  0%,12%{opacity:0;left:10%;top:43%;transform:translate(0,0) scale(1);filter:none}
+  16%{opacity:1;left:10%;top:43%;transform:translate(0,0) scale(1);filter:none}
+  34%{opacity:1;left:10%;top:43%;transform:translate(8vw,0) scale(.98);filter:none}
+  48%{opacity:1;left:10%;top:42%;transform:translate(21vw,-1vh) scale(.9) rotate(80deg);filter:none}
+  57%{opacity:1;left:10%;top:44%;transform:translate(31vw,1vh) scale(.72,.86) rotate(210deg);filter:blur(.4px)}
+  64%{opacity:.9;left:10%;top:43%;transform:translate(38vw,0) scale(.28,.62) rotate(420deg);filter:blur(1.4px)}
+  68%,78%{opacity:0;left:10%;top:43%;transform:translate(40vw,0) scale(.02);filter:blur(4px)}
+  84%{opacity:0;left:10%;top:43%;transform:translate(40vw,0) scale(.02);filter:blur(3px)}
+  87%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(.82);filter:none;background:radial-gradient(circle at 32% 27%,#fff 0 18%,#edf2f7 62%,#aab5c2 100%);box-shadow:0 0 14px rgba(255,255,255,.55),inset -4px -5px 8px rgba(40,55,70,.16)}
+  90%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(1);filter:none;background:radial-gradient(circle at 32% 27%,#fff 0 18%,#edf2f7 62%,#aab5c2 100%);box-shadow:0 0 14px rgba(255,255,255,.55),inset -4px -5px 8px rgba(40,55,70,.16)}
+  90.8%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(1.025);filter:drop-shadow(0 0 3px rgba(83,190,255,.35));background:radial-gradient(circle at 32% 27%,#fff 0 17%,#e5f5ff 45%,#b8d8ed 78%,#8ba9c4 100%);box-shadow:0 0 8px 2px rgba(95,190,255,.28),inset 0 0 8px rgba(255,255,255,.8)}
+  91.6%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(1.055);filter:drop-shadow(0 0 7px rgba(70,177,255,.62));background:radial-gradient(circle at 32% 27%,#fff 0 15%,#c8edff 34%,#83c9f5 68%,#397eae 100%);box-shadow:0 0 12px 4px rgba(76,177,255,.5),0 0 22px 5px rgba(22,139,255,.25),inset 0 0 10px #fff}
+  92.4%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(1.085);filter:drop-shadow(0 0 10px rgba(75,180,255,.82));background:radial-gradient(circle at 32% 27%,#f8fdff 0 13%,#a9eaff 29%,#49aef1 61%,#1269ad 100%);box-shadow:0 0 16px 6px rgba(85,190,255,.78),0 0 32px 12px rgba(22,139,255,.48),inset 0 0 12px #fff}
+  93%{opacity:1;left:10%;top:43%;transform:translate(57vw,0) scale(1.12);filter:drop-shadow(0 0 12px rgba(75,180,255,.95));background:radial-gradient(circle at 32% 27%,#fff 0 12%,#a9eaff 34%,#168bff 72%,#07509b 100%);box-shadow:0 0 18px 8px rgba(85,190,255,1),0 0 42px 20px rgba(22,139,255,.85),inset 0 0 12px #fff}
+  95%{opacity:0;left:10%;top:43%;transform:translate(57vw,0) scale(1.7);filter:blur(5px)}
+  96%{opacity:0;left:calc(50% - 21px);top:62%;transform:translate(0,0) scale(.2);filter:blur(3px)}
+  97%{opacity:1;left:calc(50% - 21px);top:62%;transform:translate(0,0) scale(1.18);filter:none;background:radial-gradient(circle at 32% 27%,#fff 0 12%,#a9eaff 34%,#168bff 72%,#07509b 100%);box-shadow:0 0 18px 8px rgba(85,190,255,1),0 0 42px 20px rgba(22,139,255,.9),inset 0 0 12px #fff}
+  100%{opacity:1;left:calc(50% - 21px);top:62%;transform:translate(0,0) scale(1);filter:none;background:radial-gradient(circle at 32% 27%,#fff 0 12%,#a9eaff 34%,#168bff 72%,#07509b 100%);box-shadow:0 0 14px 6px rgba(85,190,255,.95),0 0 34px 16px rgba(22,139,255,.8),inset 0 0 10px #fff}
+}
+
+
+/* SUCTION · energy grows inside the ball before the final teleport */
+.suction-transition-ball::before,
+.suction-transition-ball::after{
+  content:"";
+  position:absolute;
+  inset:-35%;
+  border-radius:50%;
+  pointer-events:none;
+  opacity:0;
+}
+.suction-transition-ball::before{
+  background:radial-gradient(circle,rgba(79,183,255,.42) 0 34%,rgba(32,137,255,.22) 48%,transparent 72%);
+  filter:blur(5px);
+  transform:scale(.55);
+  animation:suctionBallAura .9s 12.55s ease-out both;
+}
+.suction-transition-ball::after{
+  inset:8%;
+  background:conic-gradient(from 20deg,transparent 0 18%,rgba(225,249,255,.9) 23%,rgba(45,157,255,.72) 31%,transparent 39% 57%,rgba(177,231,255,.8) 64%,transparent 72% 100%);
+  mix-blend-mode:screen;
+  filter:blur(1px);
+  animation:suctionBallCoreCharge .72s 12.62s ease-in-out both;
+}
+@keyframes suctionBallAura{
+  0%{opacity:0;transform:scale(.55)}
+  45%{opacity:.9;transform:scale(1.12)}
+  100%{opacity:.58;transform:scale(1.42)}
+}
+@keyframes suctionBallCoreCharge{
+  0%{opacity:0;transform:rotate(0) scale(.45)}
+  45%{opacity:.95;transform:rotate(115deg) scale(1.08)}
+  100%{opacity:.72;transform:rotate(250deg) scale(1.18)}
 }
