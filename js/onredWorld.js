@@ -157,13 +157,21 @@
         const referenceArea = REFERENCE.width * REFERENCE.height;
         const ratio = referenceArea > 0 ? Number((area / referenceArea).toFixed(6)) : 1;
 
-        // A densidade (obstáculos por área) acompanha a área do mundo:
-        // telas maiores ganham mais obstáculos simultâneos e spawn mais
+        // A densidade (obstáculos por área) acompanhava a área do mundo:
+        // telas maiores ganhavam mais obstáculos simultâneos e spawn mais
         // frequente na mesma proporção da área. Na referência (390x844,
         // ratio 1) o resultado é idêntico ao anterior: 5 obstáculos /
         // 1.8s. O piso de 0.65s no intervalo é o mesmo já usado no
         // main.js para os ciclos endless.
-        const scale = ratio > 0 ? ratio : 1;
+        //
+        // CORREÇÃO (06/12/2026): essa escala explodia no notebook. Numa
+        // tela 1920x1080 (mundo 1280x720 no perfil desktop) o ratio é 2.8:
+        // 14 quadrados ao mesmo tempo nascendo a cada 0.65s — impossível
+        // de eliminar todos. A referência mobile (5 / 1.8s) é a
+        // dificuldade testada e vale para qualquer tela: telas maiores
+        // não ganham mais quadrados nem spawn mais rápido. Telas menores
+        // que a referência continuam escalando para baixo como antes.
+        const scale = Math.min(ratio > 0 ? ratio : 1, 1);
         const maxObstacles = Math.max(
             OBSTACLE_CONFIG.maxObstacles,
             Math.round(OBSTACLE_CONFIG.maxObstacles * scale)
