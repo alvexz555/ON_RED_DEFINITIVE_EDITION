@@ -255,8 +255,8 @@
       const available=offsets.filter((_,index)=>!safe.brokenQuadrants.includes(index));
       const offset=available[Math.floor(Math.random()*available.length)]||[.5,.5];
       p={
-        x:clamp(safe.x+offset[0]*safe.half,state.playerRadius+8,state.w-state.playerRadius-8),
-        y:clamp(safe.y+offset[1]*safe.half,state.playerRadius+8,state.h-state.playerRadius-8)
+        x:clamp(safe.x+offset[0]*safe.half,getPlayerRadius()+8,state.w-getPlayerRadius()-8),
+        y:clamp(safe.y+offset[1]*safe.half,getPlayerRadius()+8,state.h-getPlayerRadius()-8)
       };
       safe.teleportAssist=false;
     }else{
@@ -669,6 +669,7 @@
       }
       if(state.safeZone){
         const safe=state.safeZone;safe.pulse+=dt*3;
+        if(safe.teleportAssist&&isSafeZoneProtected(safe,state.x,state.y))safe.teleportAssist=false;
         if(safe.warning>0){safe.warning=Math.max(0,safe.warning-dt);if(safe.warning===0)safe.active=true;}
         else if(safe.active){
           safe.collapseTimer-=dt;
