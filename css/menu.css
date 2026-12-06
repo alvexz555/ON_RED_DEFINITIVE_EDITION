@@ -727,10 +727,13 @@ body:has(#mainMenu:not(.hidden)) {
     /* Fases: 3 cartões empilhados, um embaixo do outro, preenchendo a altura do painel */
     #mainMenu #phasesPanel {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto repeat(3, minmax(0, 1fr));
     }
-    #mainMenu #phasesPanel .phase-mode-actions {
-        margin-top: auto;
+    /* Conteúdo de cada cartão centralizado na vertical: sem o vão grande
+       entre o título e o botão, nem o vão entre o título do painel e o
+       primeiro cartão (a linha do título agora tem altura automática) */
+    #mainMenu #phasesPanel .phase-card {
+        justify-content: center;
     }
 
     /* Recordes: cartões lado a lado em grade */
