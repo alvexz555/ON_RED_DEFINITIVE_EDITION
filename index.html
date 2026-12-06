@@ -19,16 +19,58 @@
     <title>ON RED</title>
 
     <!-- GLOBAL STYLES -->
-    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/style.css?v=20261204-revive-style-v3">
 
     <!-- MENU STYLES -->
-    <link rel="stylesheet" href="./css/menu.css">
+    <link rel="stylesheet" href="./css/menu.css?v=20261204-records-fit-v1">
 </head>
 
 <body>
 
     <!-- GAME CANVAS -->
     <canvas id="gameCanvas"></canvas>
+
+    <!-- PHASE TRANSITION · PHASE 1 TO PHASE 2 -->
+    <section id="phaseTransition" class="phase-transition" aria-hidden="true">
+        <div class="transition-vignette"></div>
+        <div class="transition-energy-field"></div>
+        <div class="transition-orb-wrap">
+            <div class="transition-orb">
+                <span class="transition-orb-core"></span>
+            </div>
+            <span class="transition-ring transition-ring-one"></span>
+            <span class="transition-ring transition-ring-two"></span>
+            <span class="transition-dash-trail"></span>
+            <span class="transition-lightning transition-lightning-one"></span>
+            <span class="transition-lightning transition-lightning-two"></span>
+            <span class="transition-lightning transition-lightning-three"></span>
+            <span class="transition-lightning transition-lightning-four"></span>
+            <span class="transition-lightning transition-lightning-five"></span>
+        </div>
+        <div class="transition-copy">
+            <span class="transition-kicker">EVOLUÇÃO CONCLUÍDA</span>
+            <h2>SOBRECARGA</h2>
+            <span class="transition-subtitle">A ENERGIA AGORA É SUA.</span>
+        </div>
+        <span class="transition-flash"></span>
+    </section>
+
+    <!-- PHASE TRANSITION · PHASE 2 TO PHASE 3 (SUCÇÃO) -->
+    <section id="phaseTwoToThreeTransition" class="phase-suction-transition" aria-hidden="true">
+        <div class="suction-transition-vignette"></div>
+        <div class="suction-zone">
+            <span class="suction-zone-ring suction-zone-ring-one"></span>
+            <span class="suction-zone-ring suction-zone-ring-two"></span>
+            <span class="suction-zone-core"></span>
+        </div>
+        <div class="suction-transition-ball"></div>
+        <span class="suction-teleport-flash"></span>
+        <span class="suction-title-flash"></span>
+        <div class="suction-transition-copy">
+            <h2>SUCÇÃO</h2>
+            <span>Não basta escapar. É preciso sobreviver.</span>
+        </div>
+    </section>
 
     <!-- PAUSE CONTROL -->
     <button
@@ -67,43 +109,76 @@
                 <p class="game-subtitle">ARCADE SURVIVAL · TESTE SEUS LIMITES</p>
             </header>
             <section class="menu-actions" aria-label="Menu principal">
-                <button type="button" id="playButton" class="menu-button play-button"><span>MODO CLASSICO</span><span class="button-arrow">›</span></button>
+                <button type="button" id="playButton" class="menu-button play-button"><span>MODO CLÁSSICO</span><span class="button-arrow">›</span></button>
                 <button type="button" id="phasesButton" class="menu-button">FASES</button>
+                <button type="button" id="cutscenesButton" class="menu-button">CUTSCENES · TESTE</button>
+                <button type="button" id="finalButton" class="menu-button">FINAL · TESTE</button>
                 <button type="button" id="recordsButton" class="menu-button">RECORDES</button>
                 <button type="button" id="instructionsButton" class="menu-button">INSTRUÇÕES E CONTROLES</button>
                 <button type="button" id="settingsButton" class="menu-button settings-button">CONFIGURAÇÕES</button>
             </section>
             <div class="menu-best-preview"><span class="score-label">SEU RECORDE</span><strong id="bestScore" class="score-value">000000</strong></div>
-            <footer class="menu-footer"><span>ARCADE SURVIVAL</span><span>ON RED · V1.3</span></footer>
+            <footer class="menu-footer"><span>ARCADE SURVIVAL</span><span>ON RED · V3.0</span></footer>
         </div>
+
+        <section id="cutscenesPanel" class="menu-panel hidden" aria-labelledby="cutscenesTitle">
+            <div class="menu-panel-heading"><span class="menu-kicker">FERRAMENTA TEMPORÁRIA</span><h2 id="cutscenesTitle">GALERIA DE CUTSCENES</h2></div>
+            <article class="phase-card phase-available">
+                <div><span class="phase-number">TRANSIÇÃO 01</span><h3>SOBRECARGA</h3><p>Assista à transformação da Fase 1 para a Fase 2.</p></div>
+                <div class="phase-mode-actions"><button type="button" id="previewCutsceneOneButton" class="menu-button play-button">ASSISTIR CUTSCENE</button></div>
+            </article>
+            <article class="phase-card phase-available">
+                <div><span class="phase-number">TRANSIÇÃO 02</span><h3>SUCÇÃO</h3><p>Assista à transição da Fase 2 para a Fase 3.</p></div>
+                <div class="phase-mode-actions"><button type="button" id="previewCutsceneTwoButton" class="menu-button play-button">ASSISTIR CUTSCENE</button></div>
+            </article>
+            <article class="phase-card phase-available">
+                <div><span class="phase-number">FINAL · FASE 03</span><h3>A QUEDA DO BOSS</h3><p>Assista à cutscene final da campanha.</p></div>
+                <div class="phase-mode-actions"><button type="button" id="previewFinalBossCutsceneButton" class="menu-button play-button">ASSISTIR CUTSCENE FINAL</button></div>
+            </article>
+            <p class="menu-panel-note">Prévia de desenvolvimento. Não altera progresso, pontuação ou recordes. Será removida antes do lançamento.</p>
+            <button type="button" class="menu-button menu-back" data-menu-back>VOLTAR</button>
+        </section>
+
+        <section id="finalPanel" class="menu-panel hidden" aria-labelledby="finalTitle">
+            <div class="menu-panel-heading"><span class="menu-kicker">ENCERRAMENTO</span><h2 id="finalTitle">TELA FINAL</h2></div>
+            <article class="phase-card phase-available">
+                <div><span class="phase-number">ON RED · FINAL</span><h3>OBRIGADO POR APOIAR!</h3><p>Teste a animação de encerramento e os botões da tela final, sem iniciar nenhuma cutscene.</p></div>
+                <div class="phase-mode-actions"><button type="button" id="previewFinalEndingButton" class="menu-button play-button">TESTAR TELA FINAL</button></div>
+            </article>
+            <button type="button" class="menu-button menu-back" data-menu-back>VOLTAR</button>
+        </section>
 
         <section id="phasesPanel" class="menu-panel hidden" aria-labelledby="phasesTitle">
             <div class="menu-panel-heading"><span class="menu-kicker">PROGRESSÃO</span><h2 id="phasesTitle">SELECIONE UMA FASE</h2></div>
             <article class="phase-card phase-available">
                 <div><span class="phase-number">FASE 01</span><h3>ON RED</h3><p>Sobreviva, domine os sistemas e enfrente o Boss.</p></div>
                 <span class="phase-status">DISPONÍVEL</span>
-                <div class="phase-mode-actions"><button type="button" id="phaseOneOriginalButton" class="menu-button play-button">MODO CLÁSSICO</button><button type="button" id="phaseOneTrainingButton" class="menu-button">TREINO</button></div>
+                <div class="phase-mode-actions"><button type="button" id="phaseOneTrainingButton" class="menu-button play-button">JOGAR FASE ÚNICA</button></div>
             </article>
-            <article class="phase-card phase-development">
+            <article class="phase-card phase-available">
                 <div><span class="phase-number">FASE 02</span><h3>ON RED · SOBRECARGA</h3><p>Carregue energia, sobreviva às serras e enfrente a Serra Gigante.</p></div>
                 <span class="phase-status">DISPONÍVEL</span>
-                <div class="phase-mode-actions"><button type="button" id="phaseTwoOriginalButton" class="menu-button play-button">MODO CLÁSSICO</button><button type="button" id="phaseTwoTrainingButton" class="menu-button">TREINO</button></div>
+                <div class="phase-mode-actions"><button type="button" id="phaseTwoTrainingButton" class="menu-button play-button">JOGAR FASE ÚNICA</button></div>
             </article>
-            <div class="menu-panel-note">As fases futuras serão liberadas por atualização.</div>
+            <article class="phase-card phase-available">
+                <div><span class="phase-number">FASE 03</span><h3>ON RED · SUCÇÃO</h3><p>Desvie dos lasers do Hexágono Emissor, escape das zonas de sucção e use o teletransporte para evitar os ataques.</p></div>
+                <span class="phase-status">DISPONÍVEL</span>
+                <div class="phase-mode-actions"><button type="button" id="phaseThreeTrainingButton" class="menu-button play-button">JOGAR FASE ÚNICA</button></div>
+            </article>
             <button type="button" class="menu-button menu-back" data-menu-back>VOLTAR</button>
         </section>
 
         <section id="recordsPanel" class="menu-panel hidden" aria-labelledby="recordsTitle">
             <div class="menu-panel-heading"><span class="menu-kicker">DESEMPENHO</span><h2 id="recordsTitle">RECORDES</h2></div>
             <div class="record-group">
-                <h3 class="record-group-title">MODO CLASSICO</h3>
-                <div class="record-card"><span class="score-label">FASE 01 · ON RED</span><strong id="recordOriginalPhase1" class="record-value">000000</strong><span class="record-caption">Melhor pontuação na fase 1</span></div>
-                <div class="record-card"><span class="score-label">FASE 02 · SOBRECARGA</span><strong id="recordOriginalPhase2" class="record-value">000000</strong><span class="record-caption">Melhor pontuação na fase 2</span></div>
+                <h3 class="record-group-title">MODO CLÁSSICO</h3>
+                <div class="record-card"><span class="score-label">MAIOR SOBREVIVÊNCIA</span><strong id="recordClassicBest" class="record-value">000000</strong><span class="record-caption">Maior pontuação acumulada em uma partida do Modo Clássico</span></div>
             </div>
             <div class="record-group">
-                <h3 class="record-group-title">MODO TREINO</h3>
-                <div class="record-card"><span class="score-label">FASE 01 · ON RED</span><strong id="recordTrainingPhase1" class="record-value">000000</strong><span class="record-caption">Recorde individual de treino</span></div>
-                <div class="record-card"><span class="score-label">FASE 02 · SOBRECARGA</span><strong id="recordTrainingPhase2" class="record-value">000000</strong><span class="record-caption">Recorde individual de treino</span></div>
+                <h3 class="record-group-title">PARTIDAS ÚNICAS</h3>
+                <div class="record-card"><span class="score-label">FASE 01 · ON RED</span><strong id="recordTrainingPhase1" class="record-value">000000</strong><span class="record-caption">Maior pontuação em uma partida única</span></div>
+                <div class="record-card"><span class="score-label">FASE 02 · SOBRECARGA</span><strong id="recordTrainingPhase2" class="record-value">000000</strong><span class="record-caption">Maior pontuação em uma partida única</span></div>
+                <div class="record-card"><span class="score-label">FASE 03 · SUCÇÃO</span><strong id="recordTrainingPhase3" class="record-value">000000</strong><span class="record-caption">Maior pontuação em uma partida única</span></div>
             </div>
             <div class="record-card record-upcoming"><span class="score-label">RANKING MUNDIAL</span><strong>EM BREVE</strong><span class="record-caption">O placar online será adicionado em uma atualização futura.</span></div>
             <button type="button" class="menu-button menu-back" data-menu-back>VOLTAR</button>
@@ -324,10 +399,10 @@
     <script src="./js/obstacleAI.js"></script>
 
     <!-- LANGUAGE SYSTEM -->
-    <script src="./js/i18n.js"></script>
+    <script src="./js/i18n.js?v=20261206-suction-word-fix-v2"></script>
 
     <!-- MENU SYSTEM -->
-    <script src="./js/menu.js"></script>
+    <script src="./js/menu.js?v=20261205-phases-panel-fix-v4"></script>
 
     <!-- HEALTH SYSTEM -->
     <script src="./js/healthSystem.js"></script>
@@ -336,13 +411,13 @@
     <script src="./js/mergeSystem.js"></script>
 
     <!-- HEALTH UI -->
-    <script src="./js/healthUI.js"></script>
+    <script src="./js/healthUI.js?v=20261203-live-record-v2"></script>
 
     <!-- COLLISION SYSTEM -->
     <script src="./js/collisionSystem.js"></script>
     
     <!--keyboard -->
-    <script src="./js/keyboardController.js"></script>
+    <script src="./js/keyboardController.js?v=20261203-classic-continuous-v2"></script>
     
     <!-- HEXAGON OCCUPANCY SYSTEM -->
     <script src="./js/hexagonSystem.js"></script>
@@ -360,17 +435,25 @@
     <script src="./js/onredWorld.js"></script>
 
     <!-- AUDIO MANAGER -->
-    <script src="./js/audio.js"></script>
+    <script src="./js/audio.js?v=20261206-external-music-mute-v1"></script>
 
     <!-- PLAYGAMA BRIDGE RUNTIME -->
     <script src="./js/playgamaBridge.js"></script>
 
     <!-- MAIN GAME ENGINE -->
-    <script src="./js/main.js"></script>
+    <script src="./js/main.js?v=20261203-gameover-taunts-v1"></script>
 
     <!-- PHASE 2 · ISOLATED DEVELOPMENT RUNTIME -->
-    <script src="./js/phase2Game.js"></script>
+    <script src="./js/phase2Game.js?v=20261203-live-record-v2"></script>
+
+    <!-- PHASE 3 · ISOLATED PLAYTEST RUNTIME -->
+    <script src="./js/phase3Game.js?v=20261204-revive-style-v3"></script>
+
+    <!-- FINAL BOSS CUTSCENE · ISOLATED TEST PREVIEW -->
+    <script src="./js/bossFinalCutscene.js?v=20261204-final-boss-cutscene-v1"></script>
+
+    <!-- FINAL CAMPAIGN ENDING -->
+    <script src="./js/finalEnding.js?v=20261205-ending-sequence-v1"></script>
 
 </body>
 </html>
-
