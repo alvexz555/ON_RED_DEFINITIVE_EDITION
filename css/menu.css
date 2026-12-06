@@ -788,10 +788,16 @@ body:has(#mainMenu:not(.hidden)) {
         justify-content: center;
     }
 
-    /* Configurações: coluna única, mas mais larga que 430px */
+    /* Configurações: painel compacto, só do tamanho do conteúdo —
+       sem a área vazia embaixo */
     #mainMenu #settingsPanel {
         display: flex;
         flex-direction: column;
         width: min(640px, calc(100vw - 64px));
+        top: 50%;
+        bottom: auto;
+        transform: translate(-50%, -50%);
+        padding-bottom: 32px;
+        height: auto;
     }
 }
