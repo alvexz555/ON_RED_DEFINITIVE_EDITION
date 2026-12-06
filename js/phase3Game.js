@@ -282,12 +282,20 @@
     const minX=Math.min(margin,state.w/2),maxX=Math.max(state.w-margin,state.w/2);
     const minY=Math.min(margin+18,state.h/2),maxY=Math.max(state.h-margin,state.h/2);
     const step=24;
-    let selected=null,selectedDistance=-1,fallback=null,fallbackDistance=-1;
+    const desktopLayout=window.innerWidth>=900&&
+      (!window.matchMedia||window.matchMedia("(pointer: fine)").matches);
+    const targetDistance=Math.min(state.w,state.h)*.42;
+    let selected=null,selectedScore=desktopLayout?Infinity:-Infinity;
+    let fallback=null,fallbackScore=desktopLayout?Infinity:-Infinity;
     for(let y=minY;y<=maxY;y+=step)for(let x=minX;x<=maxX;x+=step){
       const distance=Math.hypot(x-state.x,y-state.y);
-      if(distance>fallbackDistance){fallback={x,y};fallbackDistance=distance;}
-      if(state.zones.every(z=>Math.hypot(x-z.x,y-z.y)>z.r+half+18)&&distance>selectedDistance){
-        selected={x,y};selectedDistance=distance;
+      const score=desktopLayout?Math.abs(distance-targetDistance):distance;
+      if(fallback===null||(desktopLayout?score<fallbackScore:score>fallbackScore)){
+        fallback={x,y};fallbackScore=score;
+      }
+      const clearOfOtherZones=state.zones.every(z=>Math.hypot(x-z.x,y-z.y)>z.r+half+18);
+      if(clearOfOtherZones&&(selected===null||(desktopLayout?score<selectedScore:score>selectedScore))){
+        selected={x,y};selectedScore=score;
       }
     }
     if(!selected)selected=fallback||{x:state.w/2,y:state.h/2};
