@@ -1140,8 +1140,8 @@
   window.addEventListener("keydown",e=>{
     if(!state.active)return;
     if(["Space","Escape","Enter","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
-    if(e.code==="Space"&&!state.paused&&!state.over&&!state.victory){teleport();e.stopImmediatePropagation();return;}
-    if((e.code==="ShiftLeft"||e.code==="ShiftRight")&&!state.paused&&!state.over&&!state.victory){electricStrike();e.preventDefault();e.stopImmediatePropagation();return;}
+    if((e.code==="ShiftLeft"||e.code==="ShiftRight")&&!e.repeat&&!state.paused&&!state.over&&!state.victory){e.preventDefault();teleport();e.stopImmediatePropagation();return;}
+    if(e.code==="Space"&&!e.repeat&&!state.paused&&!state.over&&!state.victory){e.preventDefault();electricStrike();e.stopImmediatePropagation();return;}
     if(e.code==="Escape"||e.code==="KeyP"){
       e.stopImmediatePropagation();
       if(state.over||state.victory){if(e.code==="Escape")exit();}
