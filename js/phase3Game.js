@@ -246,7 +246,23 @@
   }
   function teleport(){
     if(state.teleport>0||state.over||state.victory)return;
-    const p=safePoint(); state.x=p.x;state.y=p.y;
+    let p=null;
+    const safe=state.safeZone;
+    if(safe?.teleportAssist){
+      const offsets=[
+        [-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]
+      ];
+      const available=offsets.filter((_,index)=>!safe.brokenQuadrants.includes(index));
+      const offset=available[Math.floor(Math.random()*available.length)]||[.5,.5];
+      p={
+        x:clamp(safe.x+offset[0]*safe.half,state.playerRadius+8,state.w-state.playerRadius-8),
+        y:clamp(safe.y+offset[1]*safe.half,state.playerRadius+8,state.h-state.playerRadius-8)
+      };
+      safe.teleportAssist=false;
+    }else{
+      p=safePoint();
+    }
+    state.x=p.x;state.y=p.y;
     state.teleport=T.teleportCooldown;state.invuln=.35;
     state.freeze=0;state.suction=0;state.suctionTarget=null;state.recovery=0;
     burst(state.x,state.y,"#FFFFFF");
@@ -285,24 +301,36 @@
     const desktopLayout=window.innerWidth>=900&&
       (!window.matchMedia||window.matchMedia("(pointer: fine)").matches);
     const targetDistance=Math.min(state.w,state.h)*.42;
-    let selected=null,selectedScore=desktopLayout?Infinity:-Infinity;
-    let fallback=null,fallbackScore=desktopLayout?Infinity:-Infinity;
+    let selected=null,fallback=null;
+    const validCandidates=[];
     for(let y=minY;y<=maxY;y+=step)for(let x=minX;x<=maxX;x+=step){
       const distance=Math.hypot(x-state.x,y-state.y);
-      const score=desktopLayout?Math.abs(distance-targetDistance):distance;
-      if(fallback===null||(desktopLayout?score<fallbackScore:score>fallbackScore)){
-        fallback={x,y};fallbackScore=score;
-      }
       const clearOfOtherZones=state.zones.every(z=>Math.hypot(x-z.x,y-z.y)>z.r+half+18);
-      if(clearOfOtherZones&&(selected===null||(desktopLayout?score<selectedScore:score>selectedScore))){
-        selected={x,y};selectedScore=score;
-      }
+      const candidate={x,y,distance};
+      if(!fallback||distance>fallback.distance)fallback=candidate;
+      if(clearOfOtherZones)validCandidates.push(candidate);
     }
-    if(!selected)selected=fallback||{x:state.w/2,y:state.h/2};
+    let teleportAssist=false;
+    if(desktopLayout){
+      const nearLimit=Math.min(state.w,state.h)*.42;
+      const farLimit=Math.min(state.w,state.h)*.52;
+      const nearCandidates=validCandidates.filter(p=>p.distance<=nearLimit);
+      const farCandidates=validCandidates.filter(p=>p.distance>farLimit);
+      teleportAssist=farCandidates.length>0&&Math.random()<.30;
+      const pool=teleportAssist?farCandidates:nearCandidates;
+      const fallbackPool=validCandidates.length?validCandidates:[fallback].filter(Boolean);
+      const chosenPool=pool.length?pool:fallbackPool;
+      selected=chosenPool[Math.floor(Math.random()*chosenPool.length)]||fallback;
+      if(teleportAssist&&selected===fallback)teleportAssist=false;
+    }else{
+      selected=validCandidates.reduce((best,p)=>!best||p.distance>best.distance?p:best,null)||fallback;
+    }
+    if(!selected)selected={x:state.w/2,y:state.h/2};
     const quadrantOrder=[0,1,2,3];
     for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[quadrantOrder[i],quadrantOrder[j]]=[quadrantOrder[j],quadrantOrder[i]];}
     state.safeZone={x:selected.x,y:selected.y,half,pulse:rand(0,6.28),warning:T.safeZoneWarning,
-      lifeDrainTimer:0,active:false,brokenQuadrants:[],quadrantOrder,collapseTimer:T.safeZoneCollapseInterval};
+      lifeDrainTimer:0,active:false,brokenQuadrants:[],quadrantOrder,collapseTimer:T.safeZoneCollapseInterval,
+      teleportAssist};
     return true;
   }
   function isSafeZoneProtected(z,x,y){
