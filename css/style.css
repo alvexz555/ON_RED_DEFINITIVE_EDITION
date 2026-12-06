@@ -1325,3 +1325,16 @@ button {
   45%{opacity:.95;transform:rotate(115deg) scale(1.08)}
   100%{opacity:.72;transform:rotate(250deg) scale(1.18)}
 }
+
+
+/* DESKTOP RESPONSIVE LAYOUT · pause and end screens */
+@media (min-width: 900px) and (min-height: 600px) {
+  .pause-screen { padding: 40px; }
+  .pause-content { max-width: 460px; gap: 18px; }
+  .pause-logo { font-size: clamp(42px, 4vw, 58px); }
+  .pause-action { min-height: 58px; font-size: 13px; }
+  .game-over-screen { padding: 40px; }
+  .game-over-content { width: min(760px, calc(100vw - 96px)); max-width: 760px; }
+  .game-over-actions { width: 100%; }
+  .game-over-button { min-height: 56px; }
+}
