@@ -210,12 +210,26 @@
     if(ui.mainMenu)ui.mainMenu.classList.remove("hidden");
   }
   function resize(){
+    // A Fase 3 usa a mesma escala global das Fases 1 e 2.
+    // O mundo lógico diminui proporcionalmente enquanto o Canvas ocupa
+    // toda a viewport física, mantendo desenho, colisões e controles alinhados.
+    if(window.ONREDWorld&&typeof window.ONREDWorld.resize==="function"){
+      window.ONREDWorld.resize();
+    }
     const dpr=Math.max(1,Number(devicePixelRatio)||1);
-    state.w=innerWidth; state.h=innerHeight;
-    canvas.style.position="fixed"; canvas.style.inset="0"; canvas.style.width=state.w+"px";
-    canvas.style.height=state.h+"px"; canvas.style.zIndex="0"; canvas.style.display="block";
-    canvas.width=Math.round(state.w*dpr); canvas.height=Math.round(state.h*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const scale=window.ONREDWorld&&typeof window.ONREDWorld.getScale==="function"
+      ?window.ONREDWorld.getScale():1;
+    const viewportWidth=Math.max(1,innerWidth);
+    const viewportHeight=Math.max(1,innerHeight);
+    state.w=viewportWidth/scale;
+    state.h=viewportHeight/scale;
+    canvas.style.position="fixed"; canvas.style.inset="0";
+    canvas.style.width=viewportWidth+"px";
+    canvas.style.height=viewportHeight+"px";
+    canvas.style.zIndex="0"; canvas.style.display="block";
+    canvas.width=Math.round(viewportWidth*dpr);
+    canvas.height=Math.round(viewportHeight*dpr);
+    ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
     state.x=clamp(state.x||state.w/2,18,state.w-18);
     state.y=clamp(state.y||state.h/2,18,state.h-18);
   }
