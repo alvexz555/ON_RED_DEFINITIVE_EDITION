@@ -24,6 +24,7 @@
     let music = null;
     let currentTrack = null;
     let unlocked = false;
+    let musicPausedByMute = false;
     const lastPlayed = new Map();
     const activeEffects = new Set();
     const pausedEffects = new Set();
@@ -34,7 +35,7 @@
     }
 
     function safePlay(media) {
-        if (!media) return;
+        if (!media || volume() <= 0) return;
         media.volume = volume();
         const result = media.play();
         if (result && typeof result.catch === "function") {
@@ -58,16 +59,17 @@
         music.loop = true;
         music.preload = "auto";
         currentTrack = name;
-        if (unlocked) safePlay(music);
+        if (unlocked && volume() > 0) safePlay(music);
         return true;
     }
 
     function pauseMusic() {
+        musicPausedByMute = false;
         if (music && !music.paused) music.pause();
     }
 
     function resumeMusic() {
-        if (music && music.paused && unlocked) safePlay(music);
+        if (music && music.paused && unlocked && volume() > 0) safePlay(music);
     }
 
     function stopMusic() {
@@ -80,6 +82,9 @@
     }
 
     function play(name, options = {}) {
+        // No mudo, não cria nem reproduz elementos de áudio: isso evita
+        // disputar o foco de áudio do Android com Spotify/YouTube Music.
+        if (volume() <= 0) return false;
         const source = effects[name];
         if (!source) return false;
         const now = performance.now();
@@ -119,12 +124,31 @@
 
     function unlock() {
         unlocked = true;
-        if (music && music.paused) safePlay(music);
+        if (music && music.paused && volume() > 0) safePlay(music);
     }
 
     document.addEventListener("onred:volume-change", () => {
-        if (music) music.volume = volume();
-        activeEffects.forEach(media => { media.volume = volume(); });
+        const muted = volume() <= 0;
+        if (music) {
+            music.volume = volume();
+            if (muted && !music.paused) {
+                musicPausedByMute = true;
+                music.pause();
+            } else if (!muted && musicPausedByMute && unlocked && document.visibilityState !== "hidden") {
+                musicPausedByMute = false;
+                safePlay(music);
+            }
+        }
+        activeEffects.forEach(media => {
+            media.volume = volume();
+            if (muted) {
+                media.pause();
+                media.src = "";
+                activeEffects.delete(media);
+                pausedEffects.delete(media);
+            }
+        });
+        if (muted) pausedEffects.clear();
     });
     document.addEventListener("pointerdown", unlock, { once: true, capture: true });
     document.addEventListener("keydown", unlock, { once: true, capture: true });
@@ -149,4 +173,3 @@
         getCurrentTrack: () => currentTrack
     };
 })();
-
