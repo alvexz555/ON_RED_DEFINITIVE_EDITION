@@ -753,16 +753,26 @@ body:has(#mainMenu:not(.hidden)) {
         grid-column: 1 / -1;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
         gap: 12px;
     }
     #mainMenu #recordsPanel .record-group-title {
         grid-column: 1 / -1;
     }
-    #mainMenu #recordsPanel .record-group:first-of-type .record-card {
+    /* Grupo com um cartão só (Modo Clássico): o cartão ocupa a largura toda,
+       do mesmo tamanho que o cartão de Ranking Mundial */
+    #mainMenu #recordsPanel .record-group .record-card:only-of-type {
         grid-column: 1 / -1;
+        height: 100%;
     }
     #mainMenu #recordsPanel > .record-upcoming {
         grid-column: 1 / -1;
+    }
+
+    /* Recordes: os blocos preenchem a altura do painel */
+    #mainMenu #recordsPanel {
+        grid-template-rows: auto 1fr 1fr 1fr;
+        align-content: stretch;
     }
 
     /* Controles: 2 colunas (Computador | Celular) */
