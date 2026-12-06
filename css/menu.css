@@ -670,69 +670,42 @@ body:has(#mainMenu:not(.hidden)) {
 }
 
 
-/* DESKTOP RESPONSIVE LAYOUT · menus and panels */
+
+/* DESKTOP MAIN MENU · original vertical composition, scaled up */
 @media (min-width: 900px) and (min-height: 600px) {
   .main-menu {
     align-items: center;
     justify-content: center;
-    padding: 36px 48px;
-    overflow: hidden;
+    padding: 36px 32px;
+    overflow-y: auto;
   }
   .menu-content {
-    width: min(920px, calc(100vw - 96px));
-    max-width: 920px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(260px, .82fr);
-    grid-template-areas:
-      "header header"
-      "actions preview"
-      "footer footer";
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 24px 56px;
+    width: min(520px, calc(100vw - 64px));
+    max-width: 520px;
+    gap: 30px;
     margin: auto;
   }
-  .menu-header { grid-area: header; }
+  .game-logo {
+    font-size: clamp(64px, 5vw, 84px);
+  }
   .menu-actions {
-    grid-area: actions;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    width: 100%;
+    gap: 14px;
   }
   .menu-actions .menu-button {
-    min-width: 0;
-    min-height: 58px;
+    width: 100%;
+    min-height: 60px;
     height: auto;
-    padding: 12px 14px;
-    font-size: clamp(11px, .85vw, 14px);
-    letter-spacing: 1.2px;
-    white-space: normal;
-    line-height: 1.25;
+    padding: 14px 18px;
+    font-size: clamp(12px, 1vw, 15px);
+    letter-spacing: 1.5px;
   }
-  .menu-actions .play-button { grid-column: 1 / -1; }
   .menu-best-preview {
-    grid-area: preview;
-    min-height: 148px;
-    flex-direction: column;
-    justify-content: center;
-    gap: 12px;
-    padding: 24px;
-  }
-  .menu-best-preview .score-label { font-size: 11px; }
-  .menu-best-preview .score-value { font-size: clamp(28px, 3vw, 42px); }
-  .menu-footer { grid-area: footer; }
-  #mainMenu > .menu-panel:not(.hidden) {
-    top: 50%;
-    bottom: auto;
-    left: 50%;
-    width: min(900px, calc(100vw - 96px));
-    max-height: calc(100dvh - 112px);
-    padding: 30px 34px 34px;
-    transform: translate(-50%, -50%);
-    border-radius: 16px;
-  }
-  #mainMenu > .global-menu-back {
-    bottom: 22px;
-    width: min(240px, calc(100vw - 48px));
-    min-height: 46px;
+    width: 100%;
+    min-height: 72px;
+    padding: 14px 20px;
   }
 }
