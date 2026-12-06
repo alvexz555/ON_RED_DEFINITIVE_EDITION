@@ -1646,14 +1646,16 @@
         ctx.restore();
       }
       drawSawShape(boss.x, boss.y, boss.r, boss.angle, 32, true);
+      // Título e barra com folga: antes o título encostava no topo da barra.
       ctx.fillStyle = "#263648";
-      ctx.fillRect(w * 0.2, 20, w * 0.6, 8);
+      ctx.fillRect(w * 0.2, 24, w * 0.6, 8);
       ctx.fillStyle = "#168BFF";
-      ctx.fillRect(w * 0.2, 20, w * 0.6 * (boss.hp / boss.maxHP), 8);
+      ctx.fillRect(w * 0.2, 24, w * 0.6 * (boss.hp / boss.maxHP), 8);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 11px Arial";
       ctx.textAlign = "center";
-      ctx.fillText("SERRA GIGANTE", w / 2, 15);
+      ctx.textBaseline = "middle";
+      ctx.fillText("SERRA GIGANTE", w / 2, 11);
     }
 
     // Pulso no ponto de ricochete para comunicar a mudança de direção.
@@ -1822,7 +1824,7 @@
         ctx.font = "bold 10px Arial";
         ctx.shadowColor = "#168BFF";
         ctx.shadowBlur = 9;
-        ctx.fillText("O INIMIGO SE APROXIMA", w / 2, 44);
+        ctx.fillText("O INIMIGO SE APROXIMA", w / 2, 40);
         ctx.restore();
       }
     }
@@ -1836,7 +1838,9 @@
       ctx.textBaseline = "middle";
       ctx.font = "bold 13px Arial";
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(state.message, w / 2, h * 0.17);
+      // Linha própria abaixo do RECORDE (148): antes a mensagem era desenhada
+      // em h*0.17, por cima das linhas de HP/energia/recorde do HUD.
+      ctx.fillText(state.message, w / 2, 172);
     }
 
 // Game Over usa a tela HTML compartilhada da Fase 1.

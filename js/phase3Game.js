@@ -1083,7 +1083,7 @@
       const b=state.boss;polygon(b.x,b.y,b.r,6,Math.PI/6,"#168BFF","#8CCBFF");
       for(let i=0;i<4;i++){const a=b.orbit+i*Math.PI/2;const x=b.x+Math.cos(a)*(b.r+20),y=b.y+Math.sin(a)*(b.r+20);ctx.save();ctx.translate(x,y);ctx.rotate(-a);ctx.fillStyle="#58BFFF";ctx.fillRect(-8,-8,16,16);ctx.restore();}
       ctx.fillStyle="#263648";ctx.fillRect(state.w*.2,18,state.w*.6,8);ctx.fillStyle="#168BFF";ctx.fillRect(state.w*.2,18,state.w*.6*(b.hp/b.max),8);
-      ctx.fillStyle="#FFF";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillText("BOSS HEXAGONAL · "+Math.ceil(b.hp),state.w/2,13);
+      ctx.fillStyle="#FFF";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillText("BOSS HEXAGONAL · "+Math.ceil(b.hp),state.w/2,13);
       for(const m of state.minions){
          polygon(m.x,m.y,m.r,4,Math.PI/4,m.stun>0?"#DDFBFF":(m.electrified?"#00DFFF":"#58BFFF"),"#FFFFFF");
          if(m.stun>0){ctx.save();ctx.strokeStyle="#B8F4FF";ctx.lineWidth=2;ctx.shadowColor="#B8F4FF";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(m.x,m.y,m.r+5,0,Math.PI*2);ctx.stroke();ctx.restore();}
@@ -1107,7 +1107,7 @@
     }
     ctx.beginPath();ctx.arc(state.x,state.y,getPlayerRadius(),0,Math.PI*2);ctx.fillStyle="#FFFFFF";ctx.shadowColor="#FFFFFF";ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;
     for(const p of state.particles){ctx.globalAlpha=clamp(p.t/.35,0,1);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,3,3);}ctx.globalAlpha=1;
-    ctx.fillStyle="#FFF";ctx.font="bold 18px Arial";ctx.textAlign="center";ctx.fillText(String(window.ONREDModeManager?window.ONREDModeManager.getDisplayScore(state.score):Math.floor(state.score)).padStart(6,"0"),state.w/2,48);
+    ctx.fillStyle="#FFF";ctx.font="bold 18px Arial";ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.fillText(String(window.ONREDModeManager?window.ONREDModeManager.getDisplayScore(state.score):Math.floor(state.score)).padStart(6,"0"),state.w/2,48);
     // HUD de vida e HP alinhado ao padrão visual da Fase 2.
     const hudX=22,hudY=64,lifeRadius=7,lifeSpacing=23;
     for(let i=0;i<T.maxLives;i++){

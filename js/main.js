@@ -1677,7 +1677,10 @@ function drawScore() {
                 ctx.fillRect(0, 6, barWidth * ratio, 4);
                 ctx.restore();
 
-                if (bossPhaseNow === "IDLE") {
+                // O aviso divide a linha y=44 com o feedback do Perfect Timing:
+                // enquanto o feedback estiver visível, o aviso pausa (a barra
+                // de aproximação continua animando no topo).
+                if (bossPhaseNow === "IDLE" && perfectTimingRuntime.feedbackTimer <= 0) {
                     ctx.save();
                     ctx.fillStyle = "#8CCBFF";
                     ctx.textAlign = "center";
@@ -1692,7 +1695,10 @@ function drawScore() {
         }
     }
 
-    if (perfectTimingRuntime.feedbackTimer > 0) {
+    // Na luta contra o boss não nascem obstáculos do Perfect Timing: um
+    // feedback restante aqui é resto da fase anterior e cobriria o título
+    // da barra do boss no desktop.
+    if (perfectTimingRuntime.feedbackTimer > 0 && bossPhase !== "FIGHT") {
         ctx.save();
         ctx.fillStyle = "#FFFFFF";
         ctx.textAlign = "center";
@@ -1712,7 +1718,8 @@ function drawScore() {
             ctx.textAlign = "center";
             ctx.textBaseline = "top";
             ctx.font = "bold 13px Arial";
-            ctx.fillText("5/5 RETURN IN " + Math.ceil(state.collectiveRemaining) + "s", getWorld().width / 2, 62);
+            // Linha própria abaixo do RECORDE: em y=62 o texto cobria as vidas.
+            ctx.fillText("5/5 RETURN IN " + Math.ceil(state.collectiveRemaining) + "s", getWorld().width / 2, 132);
             ctx.restore();
         }
     }
