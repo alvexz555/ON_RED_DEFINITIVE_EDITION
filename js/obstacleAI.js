@@ -130,4 +130,3 @@ const ObstacleAI = {
 if (typeof globalThis !== "undefined") {
     globalThis.ObstacleAI = ObstacleAI;
 }
-
