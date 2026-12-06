@@ -131,6 +131,13 @@
         "FORMAÇÃO ELIMINADA · HP E VIDAS RESTAURADOS": "FORMATION ELIMINATED · HP AND LIVES RESTORED",
         "DUPLICAÇÃO · +2 QUADRADOS": "DUPLICATION · +2 SQUARES",
         "ELIMINAÇÃO": "ELIMINATION",
+        "AGUARDE O CONTATO": "WAIT FOR CONTACT",
+        "IMPULSO DE VELOCIDADE +40%": "SPEED BOOST +40%",
+        "VELOCIDADE REDUZIDA": "SPEED REDUCED",
+        "OBSTÁCULOS LENTOS": "OBSTACLES SLOWED",
+        "OBSTÁCULOS MAIS RÁPIDOS": "OBSTACLES FASTER",
+        "INIMIGOS MAIS DIFÍCEIS DE VER": "ENEMIES HARDER TO SEE",
+        "5/5 ELIMINADOS · +2 VIDAS EXTRAS": "5/5 ELIMINATED · +2 EXTRA LIVES",
         "ULTRA KILL · ATÉ 3 QUADRADOS ELIMINADOS": "ULTRA KILL · UP TO 3 SQUARES ELIMINATED",
         "ELETRIFICAÇÃO GLOBAL · TODOS OS QUADRADOS: 2 VIDAS": "GLOBAL ELECTRIFICATION · ALL SQUARES: 2 LIVES",
         "BOSS HEXAGONAL · VIDA DO CHEFE": "HEXAGONAL BOSS · BOSS HEALTH",
@@ -180,7 +187,7 @@
         "BOSS": "BOSS",
         "BOSS · VIDA DO CHEFE": "BOSS · BOSS HEALTH",
         "HP": "HP",
-        "READY": "READY",
+        "PRONTO": "READY",
         "ENERGY": "ENERGY",
         "DASH": "DASH",
         "SCORE": "SCORE",
@@ -334,7 +341,9 @@
             [/^DASH · -(.+) BOSS HP$/, "DASH · -$1 BOSS HP"],
             [/^ENERGIA \+(.+)%$/, "ENERGY +$1%"],
             [/^Toque para (continuar|reiniciar)$/, (_, action) => action === "continuar" ? "Tap to resume" : "Tap to restart"],
-            [/^5\/5 RETURN IN (.+)s$/, "5/5 RETURN IN $1s"]
+            [/^5\/5 RETURN IN (.+)s$/, "5/5 RETURN IN $1s"],
+            [/^PERFEITO! (.+) IMPACTOS A CAMINHO$/, "PERFECT! $1 HITS INBOUND"],
+            [/^ELIMINADO \+(.+) · (.+)$/, (_, points, effect) => "ELIMINATED +" + points + " · " + (translations[effect] || effect)]
         ];
         for (const [pattern, replacement] of patterns) {
             const match = value.match(pattern);
@@ -367,7 +376,9 @@
             [/^ENERGY \+(.+)%$/, "ENERGIA +$1%"],
             [/^Tap to resume$/, "Toque para continuar"],
             [/^Tap to restart$/, "Toque para reiniciar"],
-            [/^5\/5 RETURN IN (.+)s$/, "5/5 RETORNO EM $1s"]
+            [/^5\/5 RETURN IN (.+)s$/, "5/5 RETORNO EM $1s"],
+            [/^PERFECT! (.+) HITS INBOUND$/, "PERFEITO! $1 IMPACTOS A CAMINHO"],
+            [/^ELIMINATED \+(.+) · (.+)$/, (_, points, effect) => "ELIMINADO +" + points + " · " + (reverse[effect] || effect)]
         ];
         for (const [pattern, replacement] of patterns) {
             const match = value.match(pattern);
