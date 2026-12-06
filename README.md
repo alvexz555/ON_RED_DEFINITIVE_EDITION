@@ -22,11 +22,18 @@ node --test tests/*.test.js
 
 A checagem de sintaxe dos módulos principais também é executada pelo GitHub Actions.
 
-## Estado do projeto
+## Versão atual: 3.0
 
-Versão pública da Fase 1. A Fase 2 permanece indicada no jogo como atualização futura.
+A versão 3.0 marca a terceira grande atualização do ON RED. O jogo reúne atualmente três fases:
+
+- **Fase 1 — ON RED:** sobrevivência arcade e confronto com o Boss.
+- **Fase 2 — Sobrecarga:** nova etapa de sobrevivência, com serras e confronto com a Serra Gigante.
+- **Fase 3 — Sucção:** etapa final da campanha, com lasers, zonas de sucção e teletransporte.
+
+O menu oferece o **Modo Clássico**, com progressão contínua, e partidas de **Fase Única** para treinar cada etapa separadamente. Também inclui recordes, cutscenes e encerramento da campanha.
+
+A versão 3.0 representa a terceira atualização de grande porte do projeto.
 
 ## Áudio
 
 Os arquivos de áudio utilizados pelo jogo estão em `assets/audio/`. O mapeamento dos arquivos e seus eventos fica em `js/audio.js`.
-
