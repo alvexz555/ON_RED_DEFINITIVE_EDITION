@@ -91,6 +91,11 @@
             }
         });
 
+        const carried = window.ONREDModeManager && window.ONREDModeManager.getHeldVector
+            ? window.ONREDModeManager.getHeldVector()
+            : { x: 0, y: 0 };
+        x += carried.x;
+        y += carried.y;
         const magnitude = Math.hypot(x, y);
         if (magnitude > 0) {
             x /= magnitude;
