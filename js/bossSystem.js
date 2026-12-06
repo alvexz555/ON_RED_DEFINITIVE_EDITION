@@ -1053,4 +1053,3 @@
 
     console.log("[ON RED] Boss System carregado.");
 })(typeof window !== "undefined" ? window : globalThis);
-
