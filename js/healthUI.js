@@ -260,7 +260,7 @@
         const x = CONFIG.margin;
         // Mantém vidas e HP abaixo da pontuação central para evitar colisão
         // em telas mobile estreitas, sem alterar o layout do score.
-        const y = CONFIG.margin + 42;
+        const y = CONFIG.margin + 52;
 
         ctx.save();
 

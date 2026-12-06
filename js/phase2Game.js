@@ -1400,7 +1400,7 @@
 
   function drawHealthHUD() {
     const x = 22;
-    const y = 64;
+    const y = 74;
     const lifeRadius = 7;
     const spacing = 23;
     for (let i = 0; i < TUNING.maxLives; i++) {
@@ -1655,14 +1655,14 @@
       drawSawShape(boss.x, boss.y, boss.r, boss.angle, 32, true);
       // Título e barra com folga: antes o título encostava no topo da barra.
       ctx.fillStyle = "#263648";
-      ctx.fillRect(w * 0.2, 24, w * 0.6, 8);
+      ctx.fillRect(w * 0.2, 51, w * 0.6, 10);
       ctx.fillStyle = "#168BFF";
-      ctx.fillRect(w * 0.2, 24, w * 0.6 * (boss.hp / boss.maxHP), 8);
+      ctx.fillRect(w * 0.2, 51, w * 0.6 * (boss.hp / boss.maxHP), 10);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 11px Arial";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("SERRA GIGANTE", w / 2, 11);
+      ctx.fillText("SERRA GIGANTE", w / 2, 43);
     }
 
     // Pulso no ponto de ricochete para comunicar a mudança de direção.
@@ -1803,7 +1803,7 @@
     ctx.font = "bold 18px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillText(String(window.ONREDModeManager ? window.ONREDModeManager.getDisplayScore(state.score) : Math.floor(state.score)).padStart(6, "0"), w / 2, 58);
+    ctx.fillText(String(window.ONREDModeManager ? window.ONREDModeManager.getDisplayScore(state.score) : Math.floor(state.score)).padStart(6, "0"), w / 2, 18);
 
     // PREPARAÇÃO PARA O BOSS: barra e aviso seguem o relógio da fase.
     if (!state.boss && !state.bossDefeated) {
@@ -1831,7 +1831,7 @@
         ctx.font = "bold 10px Arial";
         ctx.shadowColor = "#168BFF";
         ctx.shadowBlur = 9;
-        ctx.fillText("O INIMIGO SE APROXIMA", w / 2, 40);
+        ctx.fillText("O INIMIGO SE APROXIMA", w / 2, 44);
         ctx.restore();
       }
     }
