@@ -108,7 +108,7 @@
         "MODO SOBREVIVÊNCIA INFINITA": "ENDLESS SURVIVAL MODE",
         "VOCÊ SOBREVIVEU.": "YOU SURVIVED.",
         "MAS ISSO NÃO ACABOU.": "BUT THIS IS NOT OVER.",
-        "ATÉ ONDE VOCÊ CHEGA?.": "HOW FAR CAN YOU GO?",
+        "ATÉ ONDE VOCÊ CHEGA?": "HOW FAR CAN YOU GO?",
         "Pausar partida": "Pause game",
         "Pausar (P ou Esc)": "Pause (P or Esc)",
         "NÃO FOI POSSÍVEL INICIAR A FASE. ": "COULD NOT START THE PHASE. ",

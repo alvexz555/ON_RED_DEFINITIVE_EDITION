@@ -1076,7 +1076,7 @@ function triggerVictory() {
     const victoryCopy = victoryScreen?.querySelector(".victory-copy strong");
     if (victoryLabel) victoryLabel.textContent = "MODO SOBREVIVÊNCIA INFINITA";
     if (victoryTitle) victoryTitle.innerHTML = "VOCÊ SOBREVIVEU.<br>MAS ISSO NÃO ACABOU.";
-    if (victoryCopy) victoryCopy.textContent = "ATÉ ONDE VOCÊ CHEGA?.";
+    if (victoryCopy) victoryCopy.textContent = "ATÉ ONDE VOCÊ CHEGA?";
 
     if (victoryFinalScoreLabel) {
         victoryFinalScoreLabel.textContent = formatScore(finalScore);
