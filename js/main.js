@@ -57,9 +57,9 @@ let revivesUsedThisRun = 0;
 let bossVictoryReachedThisRun = false;
 const endlessProgression = {
     cycle: 1,
-    nextBossScore: 20000,
-    baseTriggerScore: 20000,
-    cycleScoreInterval: 10000
+    nextBossTime: 105,
+    baseTriggerTime: 105,
+    cycleTimeInterval: 100
 };
 const bossBaseConfig = window.ONREDBossSystem ? window.ONREDBossSystem.getConfig() : { bossHp: 1000, moveSpeed: 45, ray: { interval: 7 }, pong: { white: { interval: 3.4 }, electric: { interval: 6.8 } } };
 const gameOverMenuButton = document.getElementById("gameOverMenuButton");
@@ -87,6 +87,7 @@ const scoreState = {
     storageKey: "onRedBestScore",
     best: 0
 };
+let elapsedGameTime = 0;
 
 function loadBestScore() {
 
@@ -101,22 +102,15 @@ function loadBestScore() {
 }
 
 function saveBestScore(finalScore) {
-
-    if (finalScore <= scoreState.best) {
-        return false;
-    }
-
+    // No Modo Clássico, o recorde é único e gerenciado pela campanha.
+    if (window.ONREDGameMode?.mode !== "training") return false;
+    if (finalScore <= scoreState.best) return false;
     scoreState.best = finalScore;
-
     try {
-        localStorage.setItem(
-            scoreState.storageKey,
-            String(finalScore)
-        );
+        localStorage.setItem(scoreState.storageKey, String(finalScore));
     } catch (error) {
         return false;
     }
-
     return true;
 }
 
@@ -125,21 +119,14 @@ function formatScore(value) {
 }
 
 function refreshBestScoreDisplays() {
+    const displayedBest = window.ONREDGameMode?.mode === "original" &&
+        window.ONREDModeManager?.getClassicBest
+        ? window.ONREDModeManager.getClassicBest()
+        : scoreState.best;
 
-    if (bestScoreGameOverLabel) {
-        bestScoreGameOverLabel.textContent =
-            formatScore(scoreState.best);
-    }
-
-    if (victoryBestScoreLabel) {
-        victoryBestScoreLabel.textContent =
-            formatScore(scoreState.best);
-    }
-
-    if (menuBestScoreLabel) {
-        menuBestScoreLabel.textContent =
-            formatScore(scoreState.best);
-    }
+    if (bestScoreGameOverLabel) bestScoreGameOverLabel.textContent = formatScore(displayedBest);
+    if (victoryBestScoreLabel) victoryBestScoreLabel.textContent = formatScore(displayedBest);
+    if (menuBestScoreLabel) menuBestScoreLabel.textContent = formatScore(displayedBest);
 }
 
 // ==========================================
@@ -485,10 +472,15 @@ function pointerDown(event) {
         return;
     }
 
-    const dx = pos.x - joystick.baseX;
-    const dy = pos.y - joystick.baseY;
+    const world = getWorld();
+    const split = world.width / 2;
+    const side = joystick.side === "right" ? "right" : "left";
+    const onSelectedSide = side === "right" ? pos.x >= split : pos.x < split;
+    if (!onSelectedSide) return;
 
-    if (Math.hypot(dx, dy) > 90) return;
+    // Analógico flutuante: nasce onde o jogador toca, dentro do lado escolhido.
+    joystick.baseX = Math.max(60, Math.min(world.width - 60, pos.x));
+    joystick.baseY = Math.max(60, Math.min(world.height - 60, pos.y));
 
     joystick.active = true;
     joystick.pointerId = event.pointerId;
@@ -679,6 +671,7 @@ function resetJoystick() {
 
     joystick.active = false;
     joystick.pointerId = null;
+    updateJoystickPosition();
 }
 
 function getPosition(event) {
@@ -920,20 +913,64 @@ const gameOverTaunts = [
     { title: "ISSO FOI TUDO?", subtitle: "O ON RED ainda não terminou com você." },
     { title: "QUASE...", subtitle: "Faltou pouco. Mas pouco não conta." },
     { title: "VAI DEIXAR ASSIM?", subtitle: "Tem certeza de que essa foi sua última tentativa?" },
-    { title: "AINDA TÁ AÍ?", subtitle: "Respira. Você ainda pode voltar." },
-    { title: "MAIS UMA?", subtitle: "A próxima partida pode mudar tudo." }
+    { title: "AINDA TÁ AÍ?", subtitle: "Respira. A derrota não precisa ser definitiva." },
+    { title: "MAIS UMA?", subtitle: "A próxima partida pode mudar tudo." },
+    { title: "O CHÃO VENCEU", subtitle: "Ele nem precisou se esforçar tanto." },
+    { title: "QUE DECEPÇÃO", subtitle: "Até o inimigo esperava mais resistência." },
+    { title: "FOI POR POUCO", subtitle: "E por pouco você continua sendo derrotado." },
+    { title: "CADÊ A ESQUIVA?", subtitle: "O perigo avisou. Você que não ouviu." },
+    { title: "VOCÊ VIU ISSO?", subtitle: "Porque parece que não viu." },
+    { title: "BELO PLANO", subtitle: "Uma pena que sobreviver não fazia parte dele." },
+    { title: "O INIMIGO AGRADECE", subtitle: "Sua contribuição para a vitória dele foi essencial." },
+    { title: "SEM DESCULPAS", subtitle: "O jogo continua. Sua desculpa pode esperar." },
+    { title: "ERA SÓ DESVIAR", subtitle: "Simples na teoria. Vamos tentar de novo na prática?" },
+    { title: "DUROU POUCO", subtitle: "O cronômetro mal teve tempo de sentir sua falta." },
+    { title: "VOCÊ PISCOU?", subtitle: "O perigo não esperou você abrir os olhos." },
+    { title: "NÃO FOI AZAR", subtitle: "Talvez seja hora de mudar sua estratégia." },
+    { title: "QUE ENTREGA", subtitle: "Você praticamente abriu a porta para o inimigo." },
+    { title: "O ON RED VENCEU", subtitle: "Por enquanto. Não transforme isso em hábito." },
+    { title: "TENTATIVA QUESTIONÁVEL", subtitle: "A execução foi corajosa. O resultado, nem tanto." },
+    { title: "VOCÊ CONSEGUE MELHOR", subtitle: "Essa partida não é exatamente uma prova disso." },
+    { title: "ATÉ QUE TENTOU", subtitle: "Agora tenta sobreviver também." },
+    { title: "FOI UM ACIDENTE?", subtitle: "Tudo bem. Você tem outra chance de provar." },
+    { title: "O PERIGO ESTAVA NA TELA", subtitle: "Não dá para dizer que ele se escondeu." },
+    { title: "MAIS RÁPIDO QUE VOCÊ", subtitle: "Dessa vez, o inimigo pensou primeiro." },
+    { title: "NEM DEU TEMPO", subtitle: "Vamos fingir que isso foi aquecimento." },
+    { title: "SUA VEZ DE NOVO", subtitle: "O recorde continua fora do seu alcance." },
+    { title: "NÃO SE ACOMODE", subtitle: "A derrota já está confortável demais por aqui." },
+    { title: "VOCÊ CHAMOU ISSO DE DEFESA?", subtitle: "O inimigo passou direto pela sua estratégia." },
+    { title: "FIM DA LINHA?", subtitle: "Ou só mais um motivo para tentar novamente?" },
+    { title: "O JOGO NÃO TE DEVE NADA", subtitle: "Mas ainda oferece outra tentativa." },
+    { title: "RECOMEÇA E APRENDE", subtitle: "Repetir a mesma jogada não vai mudar o resultado." },
+    { title: "AINDA NÃO É SEU DIA", subtitle: "Então faça a próxima tentativa valer." },
+    { title: "DERROTA REGISTRADA", subtitle: "Sua revanche continua pendente." },
+    { title: "VOCÊ FOI AVISADO", subtitle: "O próximo aviso também não virá com gentileza." }
 ];
+
+// Saco embaralhado: todas as frases são usadas antes de qualquer repetição.
+let gameOverTauntBag = [];
 let lastGameOverTauntIndex = -1;
+
+function refillGameOverTauntBag() {
+    gameOverTauntBag = gameOverTaunts.map((_, index) => index);
+    for (let i = gameOverTauntBag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [gameOverTauntBag[i], gameOverTauntBag[j]] = [gameOverTauntBag[j], gameOverTauntBag[i]];
+    }
+    // Evita que a última frase de um ciclo se repita logo no começo do próximo.
+    if (gameOverTauntBag.length > 1 && gameOverTauntBag[gameOverTauntBag.length - 1] === lastGameOverTauntIndex) {
+        [gameOverTauntBag[0], gameOverTauntBag[gameOverTauntBag.length - 1]] =
+            [gameOverTauntBag[gameOverTauntBag.length - 1], gameOverTauntBag[0]];
+    }
+}
 
 function setGameOverTaunt() {
     const title = document.getElementById("gameOverTitle");
     const subtitle = document.getElementById("gameOverSubtitle");
     if (!title || !subtitle) return;
 
-    let index = Math.floor(Math.random() * gameOverTaunts.length);
-    if (gameOverTaunts.length > 1 && index === lastGameOverTauntIndex) {
-        index = (index + 1 + Math.floor(Math.random() * (gameOverTaunts.length - 1))) % gameOverTaunts.length;
-    }
+    if (gameOverTauntBag.length === 0) refillGameOverTauntBag();
+    const index = gameOverTauntBag.pop();
     lastGameOverTauntIndex = index;
 
     const taunt = gameOverTaunts[index];
@@ -941,7 +978,6 @@ function setGameOverTaunt() {
     title.setAttribute("data-text", taunt.title);
     subtitle.textContent = taunt.subtitle;
 }
-
 window.ONREDSetGameOverTaunt = setGameOverTaunt;
 
 // ==========================================
@@ -964,12 +1000,16 @@ function triggerGameOver() {
     resetJoystick();
 
     const finalScore = Math.floor(scoreState.value);
+    if (window.ONREDModeManager) window.ONREDModeManager.saveRunScore(finalScore);
 
     const isRecord = saveBestScore(finalScore);
 
     if (finalScoreLabel) {
-        finalScoreLabel.textContent =
-            formatScore(finalScore);
+        finalScoreLabel.textContent = formatScore(
+            window.ONREDModeManager
+                ? window.ONREDModeManager.getDisplayScore(finalScore)
+                : finalScore
+        );
     }
 
     refreshBestScoreDisplays();
@@ -998,7 +1038,7 @@ function triggerVictory() {
         : 5000;
     const finalScore = Math.floor(scoreState.value + bonus);
 
-    if (window.ONREDModeManager && window.ONREDModeManager.handlePhaseVictory(1)) return;
+    if (window.ONREDModeManager && window.ONREDModeManager.handlePhaseVictory(1, finalScore)) return;
 
     scoreState.value = finalScore;
 
@@ -1109,8 +1149,11 @@ const keyboard = window.ONREDKeyboardController
     : { x: 0, y: 0 };
 
 // Combina os dois controles.
-let moveX = joystick.x + keyboard.x;
-let moveY = joystick.y + keyboard.y;
+const carriedTouch = window.ONREDModeManager && window.ONREDModeManager.getTouchVector
+    ? window.ONREDModeManager.getTouchVector()
+    : null;
+let moveX = (joystick.active ? joystick.x : (carriedTouch ? carriedTouch.x : 0)) + keyboard.x;
+let moveY = (joystick.active ? joystick.y : (carriedTouch ? carriedTouch.y : 0)) + keyboard.y;
 
 // Normaliza para impedir velocidade excessiva.
 const movementMagnitude = Math.hypot(moveX, moveY);
@@ -1196,6 +1239,9 @@ player.y += moveY * player.speed * controlMultiplier * effectSpeedMultiplier * d
 
     updatePerfectButton(deltaTime, timerDeltaTime);
 
+    // TEMPO DE SOBREVIVÊNCIA: independente de bônus, MERGE ou Perfect Timing.
+    elapsedGameTime += deltaTime;
+
     // SCORE POR SOBREVIVÊNCIA (freeze só na transição de aviso;
     // a pontuação continua correndo durante a batalha)
 
@@ -1207,13 +1253,13 @@ player.y += moveY * player.speed * controlMultiplier * effectSpeedMultiplier * d
         scoreState.value += deltaTime * scoreState.pointsPerSecond;
     }
 
-    // DISPARO DO BOSS FINAL (FASE 1) — gatilho por pontuação.
+    // DISPARO DO BOSS FINAL (FASE 1) — gatilho exclusivamente por tempo.
 
     if (
         window.ONREDBossSystem &&
         window.ONREDBossSystem.getState().phase === "IDLE" &&
-        scoreState.value >= endlessProgression.nextBossScore &&
-        window.ONREDBossSystem.shouldStart(scoreState.value)
+        elapsedGameTime >= endlessProgression.nextBossTime &&
+        window.ONREDBossSystem.shouldStart(elapsedGameTime)
     ) {
         window.ONREDBossSystem.start(getArena(), player);
         scoreFreezeTimer = window.ONREDBossSystem.getConfig().warningDuration;
@@ -1266,6 +1312,10 @@ player.y += moveY * player.speed * controlMultiplier * effectSpeedMultiplier * d
             }
         });
     }
+
+    // Atualiza o recorde do Treino durante a partida, incluindo bônus de MERGE.
+    saveBestScore(Math.floor(scoreState.value));
+    if (window.ONREDModeManager?.updateLiveRunScore) window.ONREDModeManager.updateLiveRunScore(scoreState.value);
 }
 
 // ==========================================
@@ -1584,25 +1634,23 @@ function drawScore() {
         ctx.font = "bold 18px Arial";
 
         ctx.fillText(
-            formatScore(scoreState.value),
+            formatScore(window.ONREDModeManager ? window.ONREDModeManager.getDisplayScore(scoreState.value) : scoreState.value),
             getWorld().width / 2,
             18
         );
 
-        // PREPARAÇÃO PARA O BOSS: a barra azul representa a aproximação,
-        // não a vida do chefe. O aviso textual dá contexto ao indicador.
+        // PREPARAÇÃO PARA O BOSS: indicador sincronizado ao relógio da fase.
         if (window.ONREDBossSystem) {
-            const appearanceFrom = 5000;
-            const blinkAt = 18000;
-            const triggerScore = window.ONREDBossSystem.getConfig().triggerScore;
-            const ratio = Math.min(1, scoreState.value / triggerScore);
-            if (scoreState.value >= appearanceFrom) {
+            const appearanceFromSeconds = 50;
+            const blinkAtSeconds = Math.max(0, endlessProgression.nextBossTime - 20);
+            const ratio = Math.min(1, elapsedGameTime / endlessProgression.nextBossTime);
+            if (elapsedGameTime >= appearanceFromSeconds) {
                 const barWidth = getWorld().width;
                 const bossPhaseNow = window.ONREDBossSystem.getState().phase;
                 ctx.save();
                 ctx.fillStyle = "rgba(48, 55, 67, 0.72)";
                 ctx.fillRect(0, 6, barWidth, 4);
-                ctx.globalAlpha = scoreState.value >= blinkAt
+                ctx.globalAlpha = elapsedGameTime >= blinkAtSeconds
                     ? (Math.sin(Date.now() / 250) > 0 ? 1 : 0.35)
                     : 0.95;
                 ctx.fillStyle = "#168BFF";
@@ -1689,12 +1737,12 @@ function drawScore() {
 
 function resetEndlessProgression() {
     endlessProgression.cycle = 1;
-    endlessProgression.nextBossScore = endlessProgression.baseTriggerScore;
+    endlessProgression.nextBossTime = endlessProgression.baseTriggerTime;
     obstacleConfig.speed = obstacleBaseConfig.speed;
     obstacleConfig.spawnInterval = obstacleBaseConfig.spawnInterval;
     if (window.ONREDBossSystem) {
         window.ONREDBossSystem.configure({
-            triggerScore: endlessProgression.baseTriggerScore,
+            triggerScore: endlessProgression.baseTriggerTime,
             bossHp: bossBaseConfig.bossHp,
             moveSpeed: bossBaseConfig.moveSpeed,
             ray: { interval: bossBaseConfig.ray.interval },
@@ -1720,8 +1768,8 @@ function updateReviveOffer() {
 
 function prepareNextEndlessCycle() {
     endlessProgression.cycle += 1;
-    // A partir do segundo Boss, cada ciclo exige apenas mais 10.000 pontos.
-    endlessProgression.nextBossScore = Math.floor(scoreState.value + endlessProgression.cycleScoreInterval);
+    // Cada novo ciclo exige mais 100 segundos de sobrevivência.
+    endlessProgression.nextBossTime = elapsedGameTime + endlessProgression.cycleTimeInterval;
     const cycleScale = endlessProgression.cycle - 1;
     obstacleConfig.speed = obstacleBaseConfig.speed * (1 + cycleScale * 0.07);
     obstacleConfig.spawnInterval = Math.max(0.65, obstacleBaseConfig.spawnInterval * (1 - cycleScale * 0.035));
@@ -1729,7 +1777,7 @@ function prepareNextEndlessCycle() {
         const n = endlessProgression.cycle - 1;
         const intervalScale = Math.max(0.62, 1 - n * 0.045);
         window.ONREDBossSystem.configure({
-            triggerScore: endlessProgression.nextBossScore,
+            triggerScore: endlessProgression.nextBossTime,
             bossHp: Math.round(bossBaseConfig.bossHp * (1 + n * 0.22)),
             moveSpeed: bossBaseConfig.moveSpeed * (1 + n * 0.08),
             ray: { interval: Math.max(3.5, bossBaseConfig.ray.interval * intervalScale) },
@@ -1775,6 +1823,7 @@ function resetGame() {
     if (window.ONREDPerfectTimingSystem) ONREDPerfectTimingSystem.reset();
 
     scoreState.value = 0;
+    elapsedGameTime = 0;
     revivesUsedThisRun = 0;
     bossVictoryReachedThisRun = false;
     updateReviveOffer();
@@ -1816,9 +1865,12 @@ function resetGame() {
 window.startONREDGame = function () {
 
     if (gameStarted) return;
+    if (window.ONREDModeManager) window.ONREDModeManager.consumeLaunch();
     const mode = window.ONREDGameMode && window.ONREDGameMode.mode === "training" ? "training" : "original";
-    scoreState.storageKey = mode === "training" ? "onRedTrainingPhase1Best" : "onRedOriginalPhase1Best";
-    loadBestScore();
+    scoreState.storageKey = mode === "training" ? "onRedTrainingPhase1Best" : "onRedClassicBest";
+    scoreState.best = mode === "training"
+        ? loadBestScore()
+        : (window.ONREDModeManager?.getClassicBest?.() || 0);
 
     gameStarted = true;
     gameState = GAME_STATE.PLAYING;
@@ -1842,7 +1894,7 @@ window.startONREDGame = function () {
     }
 };
 
-window.ONREDMainGame = { exit: returnToMainMenu };
+window.ONREDMainGame = { exit: returnToMainMenu, getState: () => ({ score: scoreState.value, x: player.x, y: player.y, joystick: { x: joystick.x, y: joystick.y, active: joystick.active } }) };
 
 // Compatibilidade com menu.js que dispara o evento onred:start.
 document.addEventListener("onred:start", function () {
@@ -1889,6 +1941,7 @@ function reviveONREDGame() {
 
 function restartONREDGame() {
 
+    if (window.ONREDModeManager) window.ONREDModeManager.consumeLaunch();
     if (!gameStarted && gameState !== GAME_STATE.GAME_OVER && gameState !== GAME_STATE.VICTORY && gameState !== GAME_STATE.PAUSED) return;
 
     gameStarted = true;
@@ -1929,7 +1982,17 @@ function restartONREDGame() {
 
 function returnToMainMenu() {
 
-    if (gameState !== GAME_STATE.GAME_OVER && gameState !== GAME_STATE.VICTORY && gameState !== GAME_STATE.PAUSED) return;
+    const isClassicPhaseTransition = Boolean(
+        window.ONREDModeManager &&
+        typeof window.ONREDModeManager.getCampaign === "function" &&
+        window.ONREDModeManager.getCampaign()?.transitioning === true
+    );
+    if (
+        gameState !== GAME_STATE.GAME_OVER &&
+        gameState !== GAME_STATE.VICTORY &&
+        gameState !== GAME_STATE.PAUSED &&
+        !isClassicPhaseTransition
+    ) return;
 
     gameState = GAME_STATE.MENU;
     gameStarted = false;
@@ -2199,4 +2262,3 @@ document.addEventListener(
 resizeCanvas();
 
 loadBestScore();
-
