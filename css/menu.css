@@ -724,7 +724,16 @@ body:has(#mainMenu:not(.hidden)) {
         padding: 28px 32px 32px;
     }
 
-    /* Fases e recordes: cartões lado a lado em grade */
+    /* Fases: 3 cartões empilhados, um embaixo do outro, preenchendo a altura do painel */
+    #mainMenu #phasesPanel {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+    #mainMenu #phasesPanel .phase-mode-actions {
+        margin-top: auto;
+    }
+
+    /* Recordes: cartões lado a lado em grade */
     #mainMenu .menu-panel:not(.hidden) {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
