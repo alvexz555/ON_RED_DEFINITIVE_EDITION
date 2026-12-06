@@ -455,11 +455,16 @@
     if (ui.mainMenu) ui.mainMenu.classList.remove("hidden");
   }
 
+  // Faixa livre do HUD: a mensagem central termina em y≈179 e a maior serra
+  // tem raio 25 — com o centro em y>=205, nenhuma serra cobre score, vidas,
+  // HP, energia, recorde ou mensagem.
+  const HUD_SAFE_TOP = 205;
+
   function spawnSaw() {
     const side = Math.floor(Math.random() * 4);
     const pad = TUNING.sawRadius + 8;
     const x = side === 0 ? pad : side === 1 ? getWorldWidth() - pad : rand(pad, getWorldWidth() - pad);
-    const y = side === 2 ? pad : side === 3 ? getWorldHeight() - pad : rand(pad, getWorldHeight() - pad);
+    const y = side === 2 ? HUD_SAFE_TOP : side === 3 ? getWorldHeight() - pad : rand(HUD_SAFE_TOP, getWorldHeight() - pad);
     const roleOrder = ["chase", "intercept", "chase", "flank", "chase", "intercept", "chase", "flank", "chase", "intercept"];
     const roleIndex = state.sawRoleIndex++ % roleOrder.length;
     state.saws.push({
@@ -867,6 +872,8 @@
         const length = Math.hypot(dx, dy) || 1;
         saw.x += dx / length * saw.speed * dt;
         saw.y += dy / length * saw.speed * dt;
+        // A serra persegue o jogador, mas nunca entra na faixa do HUD.
+        saw.y = Math.max(saw.y, HUD_SAFE_TOP);
       }
       const collisionRadius = saw.r + TUNING.playerRadius +
         (dashActiveThisFrame && state.dashCharged ? TUNING.chargedDashReach : 0);
@@ -914,9 +921,9 @@
             const push = (min - length) * 0.55;
             const nx = dx / length, ny = dy / length;
             a.x = clamp(a.x - nx * push, a.r, getWorldWidth() - a.r);
-            a.y = clamp(a.y - ny * push, a.r, getWorldHeight() - a.r);
+            a.y = clamp(a.y - ny * push, HUD_SAFE_TOP, getWorldHeight() - a.r);
             b.x = clamp(b.x + nx * push, b.r, getWorldWidth() - b.r);
-            b.y = clamp(b.y + ny * push, b.r, getWorldHeight() - b.r);
+            b.y = clamp(b.y + ny * push, HUD_SAFE_TOP, getWorldHeight() - b.r);
           }
         }
       }
