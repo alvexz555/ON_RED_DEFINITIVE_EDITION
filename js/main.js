@@ -2331,9 +2331,15 @@ loadBestScore();
     ];
     bridge.initialize().then(function (ready) {
         if (!ready) return null;
-        return bridge.loadProgress(keys);
+        // O objeto window.ONREDPlaygama é trocado após a inicialização:
+        // reler aqui, senão o loadProgress usado seria o do stub inicial
+        // (que sempre resolve null) e nada seria restaurado.
+        const live = window.ONREDPlaygama;
+        if (!live || typeof live.loadProgress !== "function") return null;
+        return live.loadProgress(keys);
     }).then(function (data) {
         if (!data) return;
+        const live = window.ONREDPlaygama;
         let changed = false;
         keys.forEach(function (key, index) {
             const platformValue = Math.floor(Number(data[index]) || 0);
@@ -2345,8 +2351,8 @@ loadBestScore();
                 try { localStorage.setItem(key, String(merged)); } catch (_) {}
                 changed = true;
             }
-            if (merged > platformValue && typeof bridge.saveProgress === "function") {
-                bridge.saveProgress(key, String(merged));
+            if (merged > platformValue && live && typeof live.saveProgress === "function") {
+                live.saveProgress(key, String(merged));
             }
         });
         if (changed) {
