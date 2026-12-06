@@ -300,7 +300,6 @@
     const step=24;
     const desktopLayout=window.innerWidth>=900&&
       (!window.matchMedia||window.matchMedia("(pointer: fine)").matches);
-    const targetDistance=Math.min(state.w,state.h)*.42;
     let selected=null,fallback=null;
     const validCandidates=[];
     for(let y=minY;y<=maxY;y+=step)for(let x=minX;x<=maxX;x+=step){
@@ -321,7 +320,6 @@
       const fallbackPool=validCandidates.length?validCandidates:[fallback].filter(Boolean);
       const chosenPool=pool.length?pool:fallbackPool;
       selected=chosenPool[Math.floor(Math.random()*chosenPool.length)]||fallback;
-      if(teleportAssist&&selected===fallback)teleportAssist=false;
     }else{
       selected=validCandidates.reduce((best,p)=>!best||p.distance>best.distance?p:best,null)||fallback;
     }
