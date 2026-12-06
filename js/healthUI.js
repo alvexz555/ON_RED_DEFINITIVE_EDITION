@@ -290,6 +290,22 @@
             y + 37
         );
 
+        // Recorde do modo atual: único no Clássico, individual no Treino.
+        let bestScore = 0;
+        try {
+            const training = window.ONREDGameMode?.mode === "training";
+            const key = training ? "onRedTrainingPhase1Best" : "onRedClassicBest";
+            bestScore = Number(localStorage.getItem(key) || 0) || 0;
+        } catch (_) {}
+        if (window.ONREDGameMode?.mode !== "training" && window.ONREDModeManager?.getClassicBest) {
+            bestScore = window.ONREDModeManager.getClassicBest();
+        }
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.font = "bold 9px Arial";
+        ctx.fillStyle = CONFIG.colors.secondary;
+        ctx.fillText("RECORDE " + String(bestScore).padStart(6, "0"), x, y + 37 + CONFIG.barHeight + 14);
+
         // FEEDBACK DE MUDANÇA (ao lado da barra)
 
         drawFeedback(
