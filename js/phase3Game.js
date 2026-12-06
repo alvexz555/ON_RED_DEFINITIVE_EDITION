@@ -61,7 +61,12 @@
     reviveButton: document.getElementById("reviveButton"),
     reviveUnavailable: document.getElementById("reviveUnavailable"),
     retryButton: document.getElementById("retryButton"),
-    gameOverMenuButton: document.getElementById("gameOverMenuButton")
+    gameOverMenuButton: document.getElementById("gameOverMenuButton"),
+    victoryScreen: document.getElementById("victoryScreen"),
+    victoryFinalScore: document.getElementById("victoryFinalScore"),
+    victoryBestScore: document.getElementById("victoryBestScore"),
+    victoryRetryButton: document.getElementById("victoryRetryButton"),
+    victoryMenuButton: document.getElementById("victoryMenuButton")
   };
   // Helpers must exist before the initial state evaluates zoneTimer.
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -98,6 +103,7 @@
   function hideAllScreens(){
     hideScreen(ui.pauseScreen);
     hideScreen(ui.gameOverScreen);
+    hideScreen(ui.victoryScreen);
   }
   function updateReviveOffer(){
     const available=state.revivesUsed<1;
@@ -465,6 +471,21 @@
     if(window.ONREDGameMode?.mode==="original"&&window.ONREDModeManager?.handlePhaseVictory){
       if(window.ONREDModeManager.handlePhaseVictory(3,state.score))return;
     }
+    // Treino: a Fase 2 já mostra a tela de vitória compartilhada; a Fase 3
+    // não mostrava nada e travava no celular (só Enter saía). Espelha o
+    // padrão da Fase 2: placar + botões na tela compartilhada.
+    if(ui.pauseButton)ui.pauseButton.style.display="none";
+    if(ui.victoryFinalScore)ui.victoryFinalScore.textContent=String(window.ONREDModeManager?window.ONREDModeManager.getDisplayScore(state.score):Math.floor(state.score)).padStart(6,"0");
+    if(ui.victoryBestScore)ui.victoryBestScore.textContent=String(state.best).padStart(6,"0");
+    const label=ui.victoryScreen?.querySelector(".game-over-label");
+    const title=ui.victoryScreen?.querySelector(".victory-title");
+    const copy=ui.victoryScreen?.querySelector(".victory-copy strong");
+    if(label)label.textContent="FASE 3 CONCLUÍDA";
+    if(title)title.textContent="VOCÊ DERROTOU O BOSS HEXAGONAL.";
+    if(copy)copy.textContent="MODO TREINO · FASE 3 CONCLUÍDA";
+    showScreen(ui.victoryScreen);
+    // O som de vitória já tocou na morte do boss; só para a música do boss.
+    if(window.ONREDAudio)window.ONREDAudio.stopMusic();
   }
   function damage(amount){
     if(state.invuln>0||state.over||state.victory)return;
@@ -1175,6 +1196,9 @@
   bindPhaseThreeAction(ui.retryButton,launch);
   bindPhaseThreeAction(ui.reviveButton,reviveGame);
   bindPhaseThreeAction(ui.gameOverMenuButton,exit);
+  // Vitória no Treino: CONTINUAR rejoga a Fase 3; MAIN MENU volta ao menu.
+  bindPhaseThreeAction(ui.victoryRetryButton,launch);
+  bindPhaseThreeAction(ui.victoryMenuButton,exit);
   if(ui.pauseButton){
     ui.pauseButton.addEventListener("click",event=>{
       if(!state.active)return;

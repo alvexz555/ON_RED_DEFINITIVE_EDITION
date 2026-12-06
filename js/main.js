@@ -1038,7 +1038,15 @@ function triggerVictory() {
         : 5000;
     const finalScore = Math.floor(scoreState.value + bonus);
 
-    if (window.ONREDModeManager && window.ONREDModeManager.handlePhaseVictory(1, finalScore)) return;
+    if (window.ONREDModeManager && window.ONREDModeManager.handlePhaseVictory(1, finalScore)) {
+        // Congela a simulação durante a transição: update() só roda com
+        // gameState PLAYING, então o jogador não morre atrás da cutscene e
+        // o score não infla o recorde. O estado é limpo pelo
+        // returnToMainMenu() no fim da transição (aceita VICTORY).
+        gameState = GAME_STATE.VICTORY;
+        if (pauseButton) pauseButton.style.display = "none";
+        return;
+    }
 
     scoreState.value = finalScore;
 
@@ -1059,6 +1067,16 @@ function triggerVictory() {
         lastFrameTime = 0;
         return;
     }
+
+    // Restaura os textos da Fase 1: a tela de vitória é compartilhada e a
+    // Fase 2 reescreve label/título/copy na vitória dela. Sem isso, vencer
+    // a Fase 1 depois da Fase 2 mostrava o texto da Fase 2.
+    const victoryLabel = victoryScreen?.querySelector(".game-over-label");
+    const victoryTitle = victoryScreen?.querySelector(".victory-title");
+    const victoryCopy = victoryScreen?.querySelector(".victory-copy strong");
+    if (victoryLabel) victoryLabel.textContent = "MODO SOBREVIVÊNCIA INFINITA";
+    if (victoryTitle) victoryTitle.innerHTML = "VOCÊ SOBREVIVEU.<br>MAS ISSO NÃO ACABOU.";
+    if (victoryCopy) victoryCopy.textContent = "ATÉ ONDE VOCÊ CHEGA?.";
 
     if (victoryFinalScoreLabel) {
         victoryFinalScoreLabel.textContent = formatScore(finalScore);
