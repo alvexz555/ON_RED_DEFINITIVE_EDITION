@@ -801,3 +801,35 @@ body:has(#mainMenu:not(.hidden)) {
         height: auto;
     }
 }
+
+
+/* ============================================================
+   NOTEBOOK / DESKTOP · TIPOGRAFIA PROPORCIONAL AOS PAINÉIS MAIORES
+   Os cartões cresceram, mas as fontes continuavam do tamanho do
+   celular (9-14px). Aqui elas crescem junto com o painel.
+   Mobile (menos de 900px) não muda nada.
+   ============================================================ */
+@media (min-width: 900px) {
+    #mainMenu .menu-panel:not(.hidden) .menu-panel-heading h2 { font-size: clamp(26px, 2.6vw, 34px); }
+    #mainMenu .menu-panel:not(.hidden) .menu-kicker { font-size: 11px; letter-spacing: 4px; }
+    #mainMenu .menu-panel:not(.hidden) .phase-number,
+    #mainMenu .menu-panel:not(.hidden) .phase-status { font-size: 12px; }
+    #mainMenu .menu-panel:not(.hidden) .phase-card h3 { font-size: 20px; }
+    #mainMenu .menu-panel:not(.hidden) .phase-card p { font-size: 14px; line-height: 1.6; }
+    #mainMenu .menu-panel:not(.hidden) .phase-mode-actions .menu-button { min-height: 56px; font-size: 14px; }
+    #mainMenu .menu-panel:not(.hidden) .menu-panel-note { font-size: 13px; }
+    #mainMenu .menu-panel:not(.hidden) .score-label { font-size: 12px; }
+    #mainMenu #recordsPanel .record-group-title { font-size: 13px; }
+    #mainMenu #recordsPanel .record-group .record-value { font-size: clamp(36px, 4vw, 52px); }
+    #mainMenu #recordsPanel .record-group .record-caption { font-size: 13px; }
+    #mainMenu #recordsPanel > .record-upcoming strong { font-size: 24px; }
+    #mainMenu .menu-panel:not(.hidden) .control-group h3 { font-size: 13px; }
+    #mainMenu .menu-panel:not(.hidden) .control-row { font-size: 14px; }
+    #mainMenu .menu-panel:not(.hidden) .control-row kbd,
+    #mainMenu .menu-panel:not(.hidden) .control-row .control-icon { font-size: 13px; min-width: 34px; min-height: 34px; }
+    #mainMenu .menu-panel:not(.hidden) .setting-row label { font-size: 14px; }
+    #mainMenu .menu-panel:not(.hidden) .setting-row p { font-size: 13px; }
+    #mainMenu .menu-panel:not(.hidden) .setting-row strong { font-size: 26px; }
+    #mainMenu .menu-panel:not(.hidden) .setting-select { font-size: 13px; min-height: 48px; }
+    #mainMenu .menu-panel:not(.hidden) .setting-scale { font-size: 11px; }
+}
