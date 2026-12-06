@@ -1330,9 +1330,15 @@ button {
 /* DESKTOP RESPONSIVE LAYOUT · pause and end screens */
 @media (min-width: 900px) and (min-height: 600px) {
   .pause-screen { padding: 40px; }
-  .pause-content { max-width: 460px; gap: 18px; }
-  .pause-logo { font-size: clamp(42px, 4vw, 58px); }
-  .pause-action { min-height: 58px; font-size: 13px; }
+  /* Pausa proporcional à tela do notebook: conteúdo mais largo e
+     fontes maiores (antes o bloco ficava em 460px, pequeno demais
+     numa tela de 1920px). */
+  .pause-content { max-width: 680px; gap: 24px; }
+  .pause-logo { font-size: clamp(56px, 5vw, 78px); letter-spacing: 5px; }
+  .pause-label { font-size: 13px; letter-spacing: 5px; }
+  .pause-divider { width: 72px; margin: 12px 0; }
+  .pause-action { min-height: 68px; font-size: 16px; letter-spacing: 3px; }
+  .pause-hint { margin-top: 12px; font-size: 12px; }
   .game-over-screen { padding: 40px; }
   .game-over-content { width: min(760px, calc(100vw - 96px)); max-width: 760px; }
   .game-over-actions { width: 100%; }
