@@ -437,3 +437,234 @@ kbd, .control-icon { min-width: 27px; min-height: 27px; padding: 5px 7px; displa
 .joystick-setting-row { align-items: center; }
 .setting-select { min-width: 112px; min-height: 40px; padding: 0 10px; border: 1px solid #34465C; border-radius: 6px; background: #172333; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
 .setting-select:focus-visible { outline: 2px solid #58BFFF; outline-offset: 3px; }
+
+/* MENU MOBILE: scroll vertical sem interferir nos controles do gameplay */
+.main-menu {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    align-items: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+}
+
+.menu-content {
+    flex: 0 0 auto;
+    margin: auto;
+}
+
+.menu-panel {
+    flex: 0 1 auto;
+    max-height: calc(100dvh - max(18px, env(safe-area-inset-top)) - max(18px, env(safe-area-inset-bottom)));
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+}
+
+@supports not (height: 100dvh) {
+    .menu-panel {
+        max-height: calc(100vh - 36px);
+    }
+}
+
+body:has(#mainMenu:not(.hidden)) {
+    touch-action: pan-y;
+}
+
+/* SELETOR DE FASES: toque, foco e rolagem mobile */
+#mainMenu:not(.hidden) {
+    pointer-events: auto;
+}
+
+#mainMenu .menu-panel:not(.hidden) {
+    position: relative;
+    z-index: 20;
+    flex: 0 0 auto;
+    width: min(100%, 430px);
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)));
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    pointer-events: auto;
+}
+
+#mainMenu .phase-card {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    opacity: 1;
+}
+
+#mainMenu .phase-mode-actions {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    pointer-events: auto;
+}
+
+#mainMenu .phase-mode-actions .menu-button {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    height: auto;
+    padding: 10px 6px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    white-space: normal;
+    pointer-events: auto;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#mainMenu .menu-back,
+#mainMenu .menu-panel button {
+    flex: 0 0 auto;
+    touch-action: manipulation;
+    pointer-events: auto;
+}
+
+@supports not (height: 100dvh) {
+    #mainMenu:not(.hidden) .menu-panel:not(.hidden) {
+        max-height: calc(100vh - 48px);
+    }
+}
+
+
+
+/* SELETOR DE FASES: todas as fases seguem o mesmo padrão azul */
+#mainMenu .phase-card.phase-available {
+    border-color: rgba(22, 139, 255, 0.38);
+    background: linear-gradient(145deg, rgba(18, 61, 96, 0.42), #0F1724 72%);
+    opacity: 1;
+}
+
+#mainMenu .phase-card.phase-available .phase-status {
+    color: #58BFFF;
+}
+
+#mainMenu .phase-mode-actions {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+
+/* VOLTAR GLOBAL FIXO: nunca fica perdido no fim do conteúdo rolável */
+#mainMenu > .global-menu-back {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
+    width: min(390px, calc(100vw - 36px));
+    min-height: 48px;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .55);
+}
+#mainMenu > .global-menu-back.hidden { display: none !important; }
+#mainMenu .menu-panel > .menu-back { display: none !important; }
+#mainMenu .menu-panel:not(.hidden) {
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)) - 82px);
+}
+@supports not (height: 100dvh) {
+    #mainMenu .menu-panel:not(.hidden) { max-height: calc(100vh - 130px); }
+}
+
+
+/* PAINÉIS: garantir que o último item role por completo acima do botão VOLTAR fixo */
+#mainMenu .menu-panel:not(.hidden) {
+    padding-bottom: 96px;
+    scroll-padding-bottom: 96px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(88, 191, 255, .55) rgba(15, 23, 36, .35);
+}
+#mainMenu .menu-panel:not(.hidden)::-webkit-scrollbar { width: 5px; }
+#mainMenu .menu-panel:not(.hidden)::-webkit-scrollbar-thumb { background: rgba(88, 191, 255, .55); border-radius: 8px; }
+
+
+/* PAINÉIS DE MENU EM VIEWPORT FIXO: scroll independente e sem cortes no mobile */
+#mainMenu > .menu-panel:not(.hidden) {
+    position: fixed;
+    left: 50%;
+    top: max(12px, env(safe-area-inset-top));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px);
+    transform: translateX(-50%);
+    width: min(430px, calc(100vw - 28px));
+    max-height: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 20px 16px 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    z-index: 190;
+}
+#mainMenu > .menu-panel:not(.hidden) .phase-card,
+#mainMenu > .menu-panel:not(.hidden) .record-card,
+#mainMenu > .menu-panel:not(.hidden) .control-group {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+#mainMenu > .menu-panel:not(.hidden) .phase-mode-actions,
+#mainMenu > .menu-panel:not(.hidden) .phase-mode-actions .menu-button {
+    min-width: 0;
+    width: 100%;
+}
+@media (max-height: 520px) {
+    #mainMenu > .menu-panel:not(.hidden) { top: 8px; bottom: 68px; padding: 12px; }
+}
+
+
+/* RECORDES: compactar os cartões para manter a Fase 3 inteira visível no mobile */
+#recordsPanel {
+    gap: 12px;
+}
+#recordsPanel .record-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+#recordsPanel .record-group-title {
+    color: #58BFFF;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-align: center;
+}
+#recordsPanel .record-group .record-card {
+    padding: 12px 14px;
+    gap: 5px;
+    min-width: 0;
+}
+#recordsPanel .record-group .record-value {
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1.1;
+}
+#recordsPanel .record-group .record-caption {
+    line-height: 1.35;
+}
+#recordsPanel > .record-upcoming {
+    padding: 14px;
+}
