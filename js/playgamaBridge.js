@@ -70,11 +70,20 @@
         if (!ads.isInterstitialSupported || interstitialPending) return false;
 
         interstitialPending = true;
+        if (window.ONREDAudio) {
+            if (typeof window.ONREDAudio.pauseMusic === "function") window.ONREDAudio.pauseMusic();
+            if (typeof window.ONREDAudio.pauseEffects === "function") window.ONREDAudio.pauseEffects();
+        }
+
         try {
             ads.showInterstitial("game_over");
             return true;
         } catch (error) {
             interstitialPending = false;
+            if (window.ONREDAudio) {
+                if (typeof window.ONREDAudio.resumeEffects === "function") window.ONREDAudio.resumeEffects();
+                if (typeof window.ONREDAudio.resumeMusic === "function") window.ONREDAudio.resumeMusic();
+            }
             console.warn("[ON RED] Não foi possível exibir o intersticial. A partida continuará normalmente.", error);
             return false;
         }
@@ -104,7 +113,7 @@
 
             if (sdk.EVENT_NAME && ads && typeof ads.on === "function") {
                 if (sdk.EVENT_NAME.BANNER_STATE_CHANGED) {
-                    sdk.on(sdk.EVENT_NAME.BANNER_STATE_CHANGED, function onBannerStateChanged(state) {
+                    ads.on(sdk.EVENT_NAME.BANNER_STATE_CHANGED, function onBannerStateChanged(state) {
                         if (!isMainMenuVisible() && state === "shown") {
                             ads.hideBanner();
                         }
@@ -112,9 +121,13 @@
                 }
 
                 if (sdk.EVENT_NAME.INTERSTITIAL_STATE_CHANGED) {
-                    sdk.on(sdk.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, function onInterstitialStateChanged(state) {
+                    ads.on(sdk.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, function onInterstitialStateChanged(state) {
                         if (state === "closed" || state === "failed") {
                             interstitialPending = false;
+                            if (window.ONREDAudio) {
+                                if (typeof window.ONREDAudio.resumeEffects === "function") window.ONREDAudio.resumeEffects();
+                                if (typeof window.ONREDAudio.resumeMusic === "function") window.ONREDAudio.resumeMusic();
+                            }
                         }
                     });
                 }
@@ -167,4 +180,3 @@
 
     initialize();
 })();
-
