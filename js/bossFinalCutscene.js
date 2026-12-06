@@ -1,4 +1,4 @@
-/* ON RED · CUTSCENE FINAL DO BOSS · PRÉVIA DE TESTE
+/* ON RED · CUTSCENE FINAL DO BOSS
  * Reconstituição visual da Fase 3. Isolada: não altera a luta nem inicia outro estágio.
  */
 (() => {
