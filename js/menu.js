@@ -159,6 +159,9 @@
         const best = Math.max(readClassicBest(), score);
         campaign.best = best;
         try { localStorage.setItem(CLASSIC_BEST_KEY, String(best)); } catch (_) {}
+        if (window.ONREDPlaygama && typeof window.ONREDPlaygama.saveProgress === "function") {
+            window.ONREDPlaygama.saveProgress(CLASSIC_BEST_KEY, String(best));
+        }
         return best;
     }
     function getDisplayScore(localScore) {

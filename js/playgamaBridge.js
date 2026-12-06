@@ -3,7 +3,10 @@
  *
  * Sticky banner: main menu only.
  * Interstitial: Game Over, a natural break after the run ends.
- * Rewarded ads are intentionally not configured for revives/lives.
+ * Rewarded ad: free revive ("REVIVER GRATUITAMENTE") — granted only
+ * when the ad is watched to the end ("rewarded" state).
+ * Progress save: best scores and the last run are mirrored to the
+ * platform storage (bridge.storage), with localStorage as fallback.
  */
 (function initONREDPlaygamaBridge() {
     "use strict";
@@ -17,6 +20,7 @@
     let initializationPromise = null;
     let menuObserver = null;
     let interstitialPending = false;
+    let rewardedPending = false;
 
     const BRIDGE_SDK_URL = "https://bridge.playgama.com/v2/stable/playgama-bridge.js";
     const BRIDGE_TIMEOUT_MS = 8000;
@@ -88,6 +92,84 @@
                 if (typeof window.ONREDAudio.resumeMusic === "function") window.ONREDAudio.resumeMusic();
             }
             console.warn("[ON RED] Não foi possível exibir o intersticial. A partida continuará normalmente.", error);
+            return false;
+        }
+    }
+
+    /* Anúncio recompensado: usado pelo botão de revive. Só concede a
+       recompensa quando o estado é "rewarded" (anúncio assistido até o
+       fim). Fechamento antecipado ("closed") ou falha ("failed") = sem
+       revive. Fora do Playgama (sem SDK ou sem suporte), o revive
+       continua direto, como sempre foi. */
+    function showRewardedAd(placement) {
+        if (!initialized || !sdk || !sdk.advertisement || !sdk.advertisement.isRewardedSupported) {
+            return Promise.resolve(true);
+        }
+        if (rewardedPending) return Promise.resolve(false);
+        rewardedPending = true;
+        if (window.ONREDAudio) {
+            if (typeof window.ONREDAudio.pauseMusic === "function") window.ONREDAudio.pauseMusic();
+            if (typeof window.ONREDAudio.pauseEffects === "function") window.ONREDAudio.pauseEffects();
+        }
+        return new Promise(function (resolve) {
+            let settled = false;
+            function done(granted) {
+                if (settled) return;
+                settled = true;
+                rewardedPending = false;
+                if (window.ONREDAudio) {
+                    if (typeof window.ONREDAudio.resumeEffects === "function") window.ONREDAudio.resumeEffects();
+                    if (typeof window.ONREDAudio.resumeMusic === "function") window.ONREDAudio.resumeMusic();
+                }
+                resolve(granted);
+            }
+            function onRewardedStateChanged(state) {
+                if (state === "rewarded") done(true);
+                else if (state === "closed" || state === "failed") done(false);
+            }
+            try {
+                const ads = sdk.advertisement;
+                if (sdk.EVENT_NAME && sdk.EVENT_NAME.REWARDED_STATE_CHANGED && typeof ads.on === "function") {
+                    ads.on(sdk.EVENT_NAME.REWARDED_STATE_CHANGED, onRewardedStateChanged);
+                }
+                ads.showRewarded(placement || "revive");
+            } catch (error) {
+                console.warn("[ON RED] Não foi possível exibir o anúncio recompensado.", error);
+                done(false);
+            }
+        });
+    }
+
+    /* Salvamento na Playgama: espelha os recordes e o registro da última
+       partida no armazenamento da plataforma. Fora do Playgama não faz
+       nada — o localStorage continua sendo a fonte dos dados. */
+    function saveProgress(key, value) {
+        if (!initialized || !sdk || !sdk.storage || typeof sdk.storage.set !== "function") return false;
+        try {
+            const result = sdk.storage.set(key, value);
+            if (result && typeof result.catch === "function") {
+                result.catch(function (error) {
+                    console.warn("[ON RED] Não foi possível salvar o progresso na Playgama.", error);
+                });
+            }
+            return true;
+        } catch (error) {
+            console.warn("[ON RED] Não foi possível salvar o progresso na Playgama.", error);
+            return false;
+        }
+    }
+
+    function saveLastRun(run) {
+        if (!run || typeof run.score !== "number") return false;
+        try {
+            return saveProgress("onRedLastRun", JSON.stringify({
+                score: Math.floor(run.score),
+                best: Math.floor(run.best || 0),
+                mode: run.mode || "original",
+                phase: run.phase || 1,
+                ts: Date.now()
+            }));
+        } catch (error) {
             return false;
         }
     }
@@ -188,6 +270,9 @@
                 initialize,
                 markGameReady,
                 showInterstitialAtNaturalBreak,
+                showRewardedAd,
+                saveProgress,
+                saveLastRun,
                 get platformId() {
                     return sdk.platform ? sdk.platform.id : null;
                 }
@@ -200,7 +285,10 @@
                 ready: false,
                 initialize,
                 markGameReady,
-                showInterstitialAtNaturalBreak: () => false
+                showInterstitialAtNaturalBreak: () => false,
+                showRewardedAd: () => Promise.resolve(true),
+                saveProgress: () => false,
+                saveLastRun: () => false
             };
             return false;
         }
@@ -217,7 +305,10 @@
         ready: false,
         initialize,
         markGameReady,
-        showInterstitialAtNaturalBreak: () => false
+        showInterstitialAtNaturalBreak: () => false,
+        showRewardedAd: () => Promise.resolve(true),
+        saveProgress: () => false,
+        saveLastRun: () => false
     };
 
     /* Sinaliza "game_ready" assim que o documento estiver pronto, sem esperar

@@ -111,6 +111,9 @@ function saveBestScore(finalScore) {
     } catch (error) {
         return false;
     }
+    if (window.ONREDPlaygama && typeof window.ONREDPlaygama.saveProgress === "function") {
+        window.ONREDPlaygama.saveProgress(scoreState.storageKey, String(finalScore));
+    }
     return true;
 }
 
@@ -1003,6 +1006,16 @@ function triggerGameOver() {
     if (window.ONREDModeManager) window.ONREDModeManager.saveRunScore(finalScore);
 
     const isRecord = saveBestScore(finalScore);
+
+    // Registro da partida na Playgama (garante um save por partida, mesmo sem novo recorde).
+    if (window.ONREDPlaygama && typeof window.ONREDPlaygama.saveLastRun === "function") {
+        window.ONREDPlaygama.saveLastRun({
+            score: finalScore,
+            best: Math.floor(scoreState.best),
+            mode: window.ONREDGameMode?.mode || "original",
+            phase: 1
+        });
+    }
 
     if (finalScoreLabel) {
         finalScoreLabel.textContent = formatScore(
@@ -2194,7 +2207,22 @@ document.addEventListener("visibilitychange", () => {
 });
 
 if (reviveButton) {
-    reviveButton.addEventListener("click", reviveONREDGame);
+    reviveButton.addEventListener("click", async function onReviveButtonClick() {
+        // O revive da Fase 1 é este aqui: nas Fases 2 e 3 o próprio módulo
+        // da fase trata o botão (com o mesmo anúncio recompensado).
+        const available = revivesUsedThisRun < 1 || (bossVictoryReachedThisRun && revivesUsedThisRun < 2);
+        if (gameState !== GAME_STATE.GAME_OVER || !available) return;
+        if (reviveButton.disabled) return;
+        reviveButton.disabled = true;
+        try {
+            const granted = window.ONREDPlaygama && typeof window.ONREDPlaygama.showRewardedAd === "function"
+                ? await window.ONREDPlaygama.showRewardedAd("revive")
+                : true;
+            if (granted) reviveONREDGame();
+        } finally {
+            reviveButton.disabled = false;
+        }
+    });
 }
 
 if (retryButton) {

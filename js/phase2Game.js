@@ -290,6 +290,9 @@
     if (score <= state.best) return;
     state.best = score;
     try { localStorage.setItem("onRedTrainingPhase2Best", String(score)); } catch (_) {}
+    if (window.ONREDPlaygama && typeof window.ONREDPlaygama.saveProgress === "function") {
+      window.ONREDPlaygama.saveProgress("onRedTrainingPhase2Best", String(score));
+    }
   }
 
   function updateReviveOffer() {
@@ -314,6 +317,15 @@
     state.gameOverShown = true;
     resetJoystick();
     saveBestScore();
+    // Registro da partida na Playgama (garante um save por partida, mesmo sem novo recorde).
+    if (window.ONREDPlaygama && typeof window.ONREDPlaygama.saveLastRun === "function") {
+      window.ONREDPlaygama.saveLastRun({
+        score: Math.floor(state.score),
+        best: Math.floor(state.best),
+        mode: window.ONREDGameMode?.mode || "original",
+        phase: 2
+      });
+    }
     if (window.ONREDModeManager) window.ONREDModeManager.saveRunScore(state.score);
     if (window.ONREDSetGameOverTaunt) window.ONREDSetGameOverTaunt();
     updateReviveOffer();
@@ -1941,7 +1953,21 @@
   bindPhaseTwoAction(ui.resumeButton, resumeGame);
   bindPhaseTwoAction(ui.pauseRestartButton, launch);
   bindPhaseTwoAction(ui.pauseMenuButton, exit);
-  bindPhaseTwoAction(ui.reviveButton, reviveGame);
+  bindPhaseTwoAction(ui.reviveButton, async function onReviveButtonClick() {
+    const available = state.revivesUsed < 1 ||
+      (state.bossDefeated && state.revivesUsed < 2);
+    if (!state.active || !state.over || !available) return;
+    if (ui.reviveButton.disabled) return;
+    ui.reviveButton.disabled = true;
+    try {
+      const granted = window.ONREDPlaygama && typeof window.ONREDPlaygama.showRewardedAd === "function"
+        ? await window.ONREDPlaygama.showRewardedAd("revive")
+        : true;
+      if (granted) reviveGame();
+    } finally {
+      ui.reviveButton.disabled = false;
+    }
+  });
   bindPhaseTwoAction(ui.retryButton, launch);
   bindPhaseTwoAction(ui.gameOverMenuButton, exit);
   bindPhaseTwoAction(ui.victoryRetryButton, continueAfterBoss);

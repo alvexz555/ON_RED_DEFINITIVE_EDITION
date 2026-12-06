@@ -121,6 +121,7 @@
     state.gameOverShown=true;
     updateReviveOffer();
     saveBest();
+    if(window.ONREDPlaygama&&typeof window.ONREDPlaygama.saveLastRun==="function"){window.ONREDPlaygama.saveLastRun({score:Math.floor(state.score),best:Math.floor(state.best),mode:window.ONREDGameMode?.mode||"original",phase:3});}
     if(window.ONREDModeManager)window.ONREDModeManager.saveRunScore(state.score);
     if(window.ONREDSetGameOverTaunt)window.ONREDSetGameOverTaunt();
     if(ui.pauseButton)ui.pauseButton.style.display="none";
@@ -512,7 +513,7 @@
   function saveBest(){
     if(window.ONREDGameMode?.mode!=="training")return;
     const score=Math.floor(state.score);
-    if(score>state.best){state.best=score;try{localStorage.setItem("onRedTrainingPhase3Best",String(score));}catch(_){}}
+    if(score>state.best){state.best=score;try{localStorage.setItem("onRedTrainingPhase3Best",String(score));}catch(_){}if(window.ONREDPlaygama&&typeof window.ONREDPlaygama.saveProgress==="function"){window.ONREDPlaygama.saveProgress("onRedTrainingPhase3Best",String(score));}}
   }
   function finishVictory(){
     saveBest();
@@ -1243,7 +1244,19 @@
   bindPhaseThreeAction(ui.pauseRestartButton,launch);
   bindPhaseThreeAction(ui.pauseMenuButton,exit);
   bindPhaseThreeAction(ui.retryButton,launch);
-  bindPhaseThreeAction(ui.reviveButton,reviveGame);
+  bindPhaseThreeAction(ui.reviveButton,async function onReviveButtonClick(){
+    if(!state.active||!state.over||state.revivesUsed>=1)return;
+    if(ui.reviveButton.disabled)return;
+    ui.reviveButton.disabled=true;
+    try{
+      const granted=window.ONREDPlaygama&&typeof window.ONREDPlaygama.showRewardedAd==="function"
+        ?await window.ONREDPlaygama.showRewardedAd("revive")
+        :true;
+      if(granted)reviveGame();
+    }finally{
+      ui.reviveButton.disabled=false;
+    }
+  });
   bindPhaseThreeAction(ui.gameOverMenuButton,exit);
   // Vitória no Treino: CONTINUAR rejoga a Fase 3; MAIN MENU volta ao menu.
   bindPhaseThreeAction(ui.victoryRetryButton,launch);
