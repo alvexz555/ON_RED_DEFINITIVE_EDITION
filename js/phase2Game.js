@@ -95,6 +95,7 @@
     effects: { gravity: 0, ghost: 0, invert: 0, freeze: 0 },
     gravityPoint: null, pingPongs: [],
     invuln: 0, x: 0, y: 0, vx: 0, vy: 0, knockbackTime: 0, dashEffectRolled: false, shieldHitsRemaining: 0, last: 0,
+    lastDirX: 0, lastDirY: -1,
     saws: [], zones: [], merges: [], lasers: [], laserTimer: 3.2,
     sawSpawnTimer: 0, sawRestTimer: 0, sawRoleIndex: 0, zoneTimer: 1, mergeTimer: 3,
     boss: null, pointer: null, pointerId: null,
@@ -227,6 +228,8 @@
     state.y = getWorldHeight() / 2;
     state.vx = 0;
     state.vy = 0;
+    state.lastDirX = 0;
+    state.lastDirY = -1;
     state.knockbackTime = 0;
     state.saws = [];
     state.zones = [];
@@ -730,8 +733,10 @@
       state.vx = state.vx / length * 760;
       state.vy = state.vy / length * 760;
     } else {
-      state.vx = 0;
-      state.vy = -760;
+      // Parado: usa a última direção apontada. Cima só vale antes de
+      // o jogador se mover pela primeira vez na partida.
+      state.vx = state.lastDirX * 760;
+      state.vy = state.lastDirY * 760;
     }
     state.invuln = Math.max(state.invuln, TUNING.dashDuration + 0.08);
     return true;
@@ -1159,6 +1164,11 @@
     }
     if (state.effects.invert > 0) { ix *= -1; iy *= -1; }
     const inputLength = Math.hypot(ix, iy) || 1;
+    // Guarda a última direção apontada: o DASH parado usa ela em vez de ir sempre para cima.
+    if (Math.hypot(ix, iy) > 0) {
+      state.lastDirX = ix / inputLength;
+      state.lastDirY = iy / inputLength;
+    }
     if (!dashActiveThisFrame && state.knockbackTime <= 0) {
       state.vx = (ix / inputLength) * TUNING.playerSpeed;
       state.vy = (iy / inputLength) * TUNING.playerSpeed;
