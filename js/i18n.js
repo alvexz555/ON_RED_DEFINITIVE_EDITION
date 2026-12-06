@@ -70,7 +70,7 @@
         "Movimentar o jogador": "Move the player",
         "Movimentar (alternativa)": "Move (alternative)",
         "ESPAÇO": "SPACE",
-        "Teletransporte (somente na Fase 3)": "Teleport (Phase 3 only)",
+        "Ativa a habilidade da fase: Perfect Timing (Fase 1), Dash (Fase 2) ou teletransporte (Fase 3)": "Activates the phase-specific ability: Perfect Timing (Phase 1), Dash (Phase 2), or Teleport (Phase 3)",
         "Ataque elétrico contra o Boss (Fase 3; consome 1 vida; requer mais de 1 vida)": "Electric strike against the Boss (Phase 3; costs 1 life; requires more than 1 life)",
         "Para interagir com mecânicas do jogo.": "Use to interact with game mechanics.",
         "Pausar / continuar": "Pause / resume",
