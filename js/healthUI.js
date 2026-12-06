@@ -267,27 +267,27 @@
         // Vidas em uma linha própria, acima do HP, alinhadas à barra.
         drawLives(ctx, state, x + CONFIG.lifeRadius, y);
 
-        ctx.font = "bold 10px Arial";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-
-        ctx.fillStyle = CONFIG.colors.text;
-        ctx.fillText("HP", x, y + 25);
-
-        ctx.textAlign = "right";
-        ctx.fillText(
-            `${Math.ceil(state.hp)}%`,
-            x + CONFIG.barWidth,
-            y + 25
-        );
-
-        // BARRA DE HP
+        // BARRA DE HP (antes do texto, igual às Fases 2 e 3)
 
         drawHP(
             ctx,
             state,
             x,
-            y + 37
+            y + 25
+        );
+
+        ctx.font = "bold 10px Arial";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        ctx.fillStyle = CONFIG.colors.text;
+        ctx.fillText("HP", x, y + 44);
+
+        ctx.textAlign = "right";
+        ctx.fillText(
+            `${Math.ceil(state.hp)}/${Math.ceil(state.maxHP)}`,
+            x + CONFIG.barWidth,
+            y + 44
         );
 
         // Recorde do modo atual: único no Clássico, individual no Treino.
@@ -304,14 +304,14 @@
         ctx.textBaseline = "alphabetic";
         ctx.font = "bold 9px Arial";
         ctx.fillStyle = CONFIG.colors.secondary;
-        ctx.fillText("RECORDE " + String(bestScore).padStart(6, "0"), x, y + 37 + CONFIG.barHeight + 14);
+        ctx.fillText("RECORDE " + String(bestScore).padStart(6, "0"), x, y + 44 + 16);
 
         // FEEDBACK DE MUDANÇA (ao lado da barra)
 
         drawFeedback(
             ctx,
             x + CONFIG.barWidth + 14,
-            y + 37 + CONFIG.barHeight / 2
+            y + 25 + CONFIG.barHeight / 2
         );
 
         ctx.restore();
