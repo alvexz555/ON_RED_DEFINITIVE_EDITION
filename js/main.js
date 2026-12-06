@@ -2315,3 +2315,46 @@ document.addEventListener(
 resizeCanvas();
 
 loadBestScore();
+
+// Restaura o progresso salvo na Playgama (recordes) ao abrir o jogo:
+// sem isso, o recorde salvo na plataforma não voltava após recarregar.
+// O maior valor entre plataforma e local vence, e os dois lados ficam
+// sincronizados. Fora do Playgama, não faz nada.
+(function restoreProgressFromPlatform() {
+    const bridge = window.ONREDPlaygama;
+    if (!bridge || typeof bridge.initialize !== "function" || typeof bridge.loadProgress !== "function") return;
+    const keys = [
+        "onRedClassicBest",
+        "onRedTrainingPhase1Best",
+        "onRedTrainingPhase2Best",
+        "onRedTrainingPhase3Best"
+    ];
+    bridge.initialize().then(function (ready) {
+        if (!ready) return null;
+        return bridge.loadProgress(keys);
+    }).then(function (data) {
+        if (!data) return;
+        let changed = false;
+        keys.forEach(function (key, index) {
+            const platformValue = Math.floor(Number(data[index]) || 0);
+            let localValue = 0;
+            try { localValue = Math.floor(Number(localStorage.getItem(key)) || 0); } catch (_) {}
+            const merged = Math.max(platformValue, localValue);
+            if (merged <= 0) return;
+            if (merged !== localValue) {
+                try { localStorage.setItem(key, String(merged)); } catch (_) {}
+                changed = true;
+            }
+            if (merged > platformValue && typeof bridge.saveProgress === "function") {
+                bridge.saveProgress(key, String(merged));
+            }
+        });
+        if (changed) {
+            loadBestScore();
+            refreshBestScoreDisplays();
+            if (typeof window.ONREDRefreshRecords === "function") window.ONREDRefreshRecords();
+        }
+    }).catch(function (error) {
+        console.warn("[ON RED] Não foi possível restaurar o progresso da Playgama.", error);
+    });
+})();

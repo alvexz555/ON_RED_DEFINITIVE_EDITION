@@ -62,6 +62,7 @@
             if (elements[key]) elements[key].textContent = scores[key];
         });
     }
+    window.ONREDRefreshRecords = refreshRecords;
     function readVolume() {
         try {
             const saved = Number(localStorage.getItem(VOLUME_KEY));

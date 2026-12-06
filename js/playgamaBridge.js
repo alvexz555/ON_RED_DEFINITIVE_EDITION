@@ -7,6 +7,9 @@
  * when the ad is watched to the end ("rewarded" state).
  * Progress save: best scores and the last run are mirrored to the
  * platform storage (bridge.storage), with localStorage as fallback.
+ * Progress load: on game start, best scores are loaded back from the
+ * platform storage (bridge.storage.get) and merged with the local
+ * ones, so progress is restored after a reload.
  */
 (function initONREDPlaygamaBridge() {
     "use strict";
@@ -174,6 +177,24 @@
         }
     }
 
+    /* Carregamento do progresso: lê as chaves pedidas do armazenamento
+       da plataforma. Chaves sem valor voltam como null. Fora do
+       Playgama (sem SDK ou sem storage), resolve null — o jogo usa o
+       que já tem no localStorage. */
+    function loadProgress(keys) {
+        if (!initialized || !sdk || !sdk.storage || typeof sdk.storage.get !== "function") {
+            return Promise.resolve(null);
+        }
+        try {
+            const result = sdk.storage.get(keys);
+            if (result && typeof result.then === "function") return result;
+            return Promise.resolve(result);
+        } catch (error) {
+            console.warn("[ON RED] Não foi possível carregar o progresso da Playgama.", error);
+            return Promise.resolve(null);
+        }
+    }
+
     /* Carrega o SDK da Playgama de forma assíncrona, sem travar a página.
        Antes o SDK vinha num <script> síncrono no <head> e o navegador não
        renderizava nada até o CDN responder. Se o CDN falhar ou demorar,
@@ -273,6 +294,7 @@
                 showRewardedAd,
                 saveProgress,
                 saveLastRun,
+                loadProgress,
                 get platformId() {
                     return sdk.platform ? sdk.platform.id : null;
                 }
@@ -288,7 +310,8 @@
                 showInterstitialAtNaturalBreak: () => false,
                 showRewardedAd: () => Promise.resolve(true),
                 saveProgress: () => false,
-                saveLastRun: () => false
+                saveLastRun: () => false,
+                loadProgress: () => Promise.resolve(null)
             };
             return false;
         }
@@ -308,7 +331,8 @@
         showInterstitialAtNaturalBreak: () => false,
         showRewardedAd: () => Promise.resolve(true),
         saveProgress: () => false,
-        saveLastRun: () => false
+        saveLastRun: () => false,
+        loadProgress: () => Promise.resolve(null)
     };
 
     /* Sinaliza "game_ready" assim que o documento estiver pronto, sem esperar
