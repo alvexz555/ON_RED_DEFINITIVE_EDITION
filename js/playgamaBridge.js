@@ -18,6 +18,9 @@
     let menuObserver = null;
     let interstitialPending = false;
 
+    const BRIDGE_SDK_URL = "https://bridge.playgama.com/v2/stable/playgama-bridge.js";
+    const BRIDGE_TIMEOUT_MS = 8000;
+
     function isMainMenuVisible() {
         return Boolean(menu && !menu.classList.contains("hidden"));
     }
@@ -89,8 +92,54 @@
         }
     }
 
+    /* Carrega o SDK da Playgama de forma assíncrona, sem travar a página.
+       Antes o SDK vinha num <script> síncrono no <head> e o navegador não
+       renderizava nada até o CDN responder. Se o CDN falhar ou demorar,
+       o jogo continua normalmente, sem anúncios. */
+    function loadBridgeSdk() {
+        if (window.bridge && typeof window.bridge.initialize === "function") {
+            return Promise.resolve(window.bridge);
+        }
+        return new Promise(function (resolve, reject) {
+            const script = document.createElement("script");
+            script.async = true;
+            script.src = BRIDGE_SDK_URL;
+            const timer = setTimeout(function () {
+                script.remove();
+                reject(new Error("Tempo esgotado ao carregar o SDK da Playgama."));
+            }, BRIDGE_TIMEOUT_MS);
+            script.onload = function () {
+                clearTimeout(timer);
+                if (window.bridge && typeof window.bridge.initialize === "function") {
+                    resolve(window.bridge);
+                } else {
+                    reject(new Error("SDK da Playgama carregado, mas 'bridge' não está disponível."));
+                }
+            };
+            script.onerror = function () {
+                clearTimeout(timer);
+                reject(new Error("Não foi possível carregar o SDK da Playgama."));
+            };
+            document.head.appendChild(script);
+        });
+    }
+
+    function withTimeout(promise, ms, message) {
+        return Promise.race([
+            promise,
+            new Promise(function (_, reject) {
+                setTimeout(function () { reject(new Error(message)); }, ms);
+            })
+        ]);
+    }
+
     async function performInitialization() {
-        sdk = window.bridge || (typeof bridge !== "undefined" ? bridge : null);
+        try {
+            sdk = await withTimeout(loadBridgeSdk(), BRIDGE_TIMEOUT_MS, "Tempo esgotado ao carregar o SDK da Playgama.");
+        } catch (error) {
+            console.warn("[ON RED] Playgama Bridge SDK não carregou. O jogo continuará normalmente.", error);
+            return false;
+        }
 
         if (!sdk || typeof sdk.initialize !== "function") {
             console.warn("[ON RED] Playgama Bridge SDK não encontrado. O jogo continuará normalmente.");
@@ -98,7 +147,7 @@
         }
 
         try {
-            await sdk.initialize();
+            await withTimeout(sdk.initialize(), BRIDGE_TIMEOUT_MS, "Tempo esgotado ao inicializar o Playgama Bridge.");
             initialized = true;
 
             const ads = sdk.advertisement;
@@ -171,10 +220,12 @@
         showInterstitialAtNaturalBreak: () => false
     };
 
-    // Wait until all game scripts and page assets have loaded before reporting readiness.
-    if (document.readyState === "complete") {
+    /* Sinaliza "game_ready" assim que o documento estiver pronto, sem esperar
+       o evento "load" (que fica travado enquanto scripts lentos carregam). */
+    if (document.readyState === "complete" || document.readyState === "interactive") {
         markGameReady();
     } else {
+        document.addEventListener("DOMContentLoaded", markGameReady, { once: true });
         window.addEventListener("load", markGameReady, { once: true });
     }
 

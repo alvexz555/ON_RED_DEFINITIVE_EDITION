@@ -709,3 +709,62 @@ body:has(#mainMenu:not(.hidden)) {
     padding: 14px 20px;
   }
 }
+
+
+/* ============================================================
+   NOTEBOOK / DESKTOP · PAINÉIS USAM A LARGURA DA TELA
+   Antes o painel aberto ficava travado em 430px: uma coluna
+   estreita no meio de uma tela larga (ver print do notebook).
+   Mobile (menos de 900px) não muda nada.
+   ============================================================ */
+@media (min-width: 900px) {
+    /* Painel aberto ocupa a largura disponível */
+    #mainMenu > .menu-panel:not(.hidden) {
+        width: min(1080px, calc(100vw - 64px));
+        padding: 28px 32px 32px;
+    }
+
+    /* Fases e recordes: cartões lado a lado em grade */
+    #mainMenu .menu-panel:not(.hidden) {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        align-content: start;
+    }
+    #mainMenu .menu-panel:not(.hidden) > .menu-panel-heading,
+    #mainMenu .menu-panel:not(.hidden) > .menu-panel-note {
+        grid-column: 1 / -1;
+    }
+    #mainMenu .menu-panel:not(.hidden) .phase-card {
+        height: 100%;
+    }
+
+    /* Recordes: cada grupo ocupa a largura toda, cartões em grade */
+    #mainMenu #recordsPanel .record-group {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+    #mainMenu #recordsPanel .record-group-title {
+        grid-column: 1 / -1;
+    }
+    #mainMenu #recordsPanel .record-group:first-of-type .record-card {
+        grid-column: 1 / -1;
+    }
+    #mainMenu #recordsPanel > .record-upcoming {
+        grid-column: 1 / -1;
+    }
+
+    /* Controles: 2 colunas (Computador | Celular) */
+    #mainMenu #instructionsPanel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Configurações: coluna única, mas mais larga que 430px */
+    #mainMenu #settingsPanel {
+        display: flex;
+        flex-direction: column;
+        width: min(640px, calc(100vw - 64px));
+    }
+}

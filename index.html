@@ -11,8 +11,9 @@
 
     <meta name="theme-color" content="#080B12">
 
-    <!-- PLAYGAMA BRIDGE SDK -->
-    <script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
+    <!-- PLAYGAMA BRIDGE SDK: carregado de forma assíncrona por js/playgamaBridge.js.
+         O script antigo aqui no <head> bloqueava a renderização da página
+         até o CDN da Playgama responder. -->
 
     <meta name="description" content="ON RED - Arcade Survival">
 
