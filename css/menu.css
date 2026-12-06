@@ -778,9 +778,14 @@ body:has(#mainMenu:not(.hidden)) {
         align-content: stretch;
     }
 
-    /* Controles: 2 colunas (Computador | Celular) */
+    /* Controles: um grupo embaixo do outro, preenchendo a altura do painel */
     #mainMenu #instructionsPanel {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto repeat(2, minmax(0, 1fr));
+    }
+    /* Conteúdo de cada grupo centralizado na vertical */
+    #mainMenu #instructionsPanel .control-group {
+        justify-content: center;
     }
 
     /* Configurações: coluna única, mas mais larga que 430px */
