@@ -155,15 +155,29 @@
         const height = Number(worldHeight) || 0;
         const area = width * height;
         const referenceArea = REFERENCE.width * REFERENCE.height;
+        const ratio = referenceArea > 0 ? Number((area / referenceArea).toFixed(6)) : 1;
+
+        // A densidade (obstáculos por área) acompanha a área do mundo:
+        // telas maiores ganham mais obstáculos simultâneos e spawn mais
+        // frequente na mesma proporção da área. Na referência (390x844,
+        // ratio 1) o resultado é idêntico ao anterior: 5 obstáculos /
+        // 1.8s. O piso de 0.65s no intervalo é o mesmo já usado no
+        // main.js para os ciclos endless.
+        const scale = ratio > 0 ? ratio : 1;
+        const maxObstacles = Math.max(
+            OBSTACLE_CONFIG.maxObstacles,
+            Math.round(OBSTACLE_CONFIG.maxObstacles * scale)
+        );
+        const spawnInterval = Math.max(0.65, OBSTACLE_CONFIG.spawnInterval / scale);
 
         return {
             area,
             referenceArea,
-            ratio: referenceArea > 0 ? Number((area / referenceArea).toFixed(6)) : 1,
-            maxObstacles: OBSTACLE_CONFIG.maxObstacles,
-            spawnInterval: OBSTACLE_CONFIG.spawnInterval,
-            min: OBSTACLE_CONFIG.maxObstacles,
-            max: OBSTACLE_CONFIG.maxObstacles
+            ratio,
+            maxObstacles,
+            spawnInterval,
+            min: maxObstacles,
+            max: maxObstacles
         };
     }
 
