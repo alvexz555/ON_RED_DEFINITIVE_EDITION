@@ -189,6 +189,7 @@
     joystick.knobY = joystick.baseY;
     joystick.active = false;
     joystick.pointerId = null;
+    updateJoystickPosition();
   }
 
   function reset() {
@@ -247,8 +248,10 @@
     updateButtonPosition();
     for (let i = 0; i < TUNING.initialSaws; i++) spawnSaw();
     try {
-      const mode = window.ONREDGameMode && window.ONREDGameMode.mode === "training" ? "training" : "original";
-      state.best = Number(localStorage.getItem(mode === "training" ? "onRedTrainingPhase2Best" : "onRedOriginalPhase2Best") || 0) || 0;
+      const training = window.ONREDGameMode?.mode === "training";
+      state.best = training
+        ? (Number(localStorage.getItem("onRedTrainingPhase2Best") || 0) || 0)
+        : (window.ONREDModeManager?.getClassicBest?.() || 0);
     } catch (_) {
       state.best = 0;
     }
@@ -279,11 +282,11 @@
   }
 
   function saveBestScore() {
+    if (window.ONREDGameMode?.mode !== "training") return;
     const score = Math.floor(state.score);
     if (score <= state.best) return;
     state.best = score;
-    const mode = window.ONREDGameMode && window.ONREDGameMode.mode === "training" ? "training" : "original";
-    try { localStorage.setItem(mode === "training" ? "onRedTrainingPhase2Best" : "onRedOriginalPhase2Best", String(score)); } catch (_) {}
+    try { localStorage.setItem("onRedTrainingPhase2Best", String(score)); } catch (_) {}
   }
 
   function updateReviveOffer() {
@@ -308,12 +311,17 @@
     state.gameOverShown = true;
     resetJoystick();
     saveBestScore();
+    if (window.ONREDModeManager) window.ONREDModeManager.saveRunScore(state.score);
     if (window.ONREDSetGameOverTaunt) window.ONREDSetGameOverTaunt();
     updateReviveOffer();
     if (ui.pauseButton) ui.pauseButton.style.display = "none";
     hideScreen(ui.pauseScreen);
-    if (ui.finalScore) ui.finalScore.textContent = String(Math.floor(state.score)).padStart(6, "0");
-    if (ui.bestScoreGameOver) ui.bestScoreGameOver.textContent = String(state.best).padStart(6, "0");
+    if (ui.finalScore) ui.finalScore.textContent = String(window.ONREDModeManager ? window.ONREDModeManager.getDisplayScore(state.score) : Math.floor(state.score)).padStart(6, "0");
+    if (ui.bestScoreGameOver) {
+      const best = window.ONREDGameMode?.mode === "original" && window.ONREDModeManager?.getClassicBest
+        ? window.ONREDModeManager.getClassicBest() : state.best;
+      ui.bestScoreGameOver.textContent = String(best).padStart(6, "0");
+    }
     showScreen(ui.gameOverScreen);
     if (window.ONREDAudio) {
       window.ONREDAudio.stopMusic();
@@ -329,10 +337,10 @@
     if (state.victoryShown) return;
     state.victoryShown = true;
     saveBestScore();
-    if (window.ONREDModeManager && window.ONREDModeManager.handlePhaseVictory(2)) return;
+    if (window.ONREDModeManager && window.ONREDModeManager.handlePhaseVictory(2, state.score)) return;
     if (ui.pauseButton) ui.pauseButton.style.display = "none";
     hideScreen(ui.pauseScreen);
-    if (ui.victoryFinalScore) ui.victoryFinalScore.textContent = String(Math.floor(state.score)).padStart(6, "0");
+    if (ui.victoryFinalScore) ui.victoryFinalScore.textContent = String(window.ONREDModeManager ? window.ONREDModeManager.getDisplayScore(state.score) : Math.floor(state.score)).padStart(6, "0");
     if (ui.victoryBestScore) ui.victoryBestScore.textContent = String(state.best).padStart(6, "0");
     const label = ui.victoryScreen?.querySelector(".game-over-label");
     const title = ui.victoryScreen?.querySelector(".victory-title");
@@ -1104,8 +1112,19 @@
 
   function update(dt) {
     if (!state.active || state.paused || state.over || state.victory) return;
+    if (window.ONREDModeManager && window.ONREDModeManager.getHeldKeys) {
+      keys.clear();
+      window.ONREDModeManager.getHeldKeys().forEach(code => keys.add(code));
+    }
+    const carriedTouch = window.ONREDModeManager && window.ONREDModeManager.getTouchVector
+      ? window.ONREDModeManager.getTouchVector() : null;
+    if (!joystick.active) {
+      joystick.x = carriedTouch ? carriedTouch.x : 0;
+      joystick.y = carriedTouch ? carriedTouch.y : 0;
+    }
     state.time += dt;
     state.score += dt * 100;
+    if (window.ONREDModeManager?.updateLiveRunScore) window.ONREDModeManager.updateLiveRunScore(state.score);
     state.invuln = Math.max(0, state.invuln - dt);
     state.dashCooldown = Math.max(0, state.dashCooldown - dt);
     state.bossImpactTimer = Math.max(0, state.bossImpactTimer - dt);
@@ -1210,6 +1229,9 @@
       beginBoss();
     }
     if (state.effects.freeze <= 0) updateBoss(dt, previousPlayerX, previousPlayerY, dashActiveThisFrame);
+
+    // Mantém o recorde individual atualizado em tempo real durante o Treino.
+    saveBestScore();
   }
 
   function drawSawShape(x, y, radius, angle, teeth = 24, boss = false) {
@@ -1416,6 +1438,14 @@
     ctx.fillRect(barX, barY + 42, barWidth, 5);
     ctx.fillStyle = "#168BFF";
     ctx.fillRect(barX, barY + 42, barWidth * state.energy / TUNING.maxEnergy, 5);
+
+    // Recorde individual da Fase 2, abaixo do indicador de energia.
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "bold 9px Arial";
+    ctx.fillStyle = "#AAB4C3";
+    ctx.fillText("RECORDE " + String(state.best).padStart(6, "0"), barX, barY + 59);
+    ctx.textBaseline = "middle";
   }
 
   // Mesmo quadrado preenchido por carga usado pelo Perfect Timing da Fase 1.
@@ -1754,21 +1784,19 @@
     ctx.font = "bold 18px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillText(String(Math.floor(state.score)).padStart(6, "0"), w / 2, 18);
+    ctx.fillText(String(window.ONREDModeManager ? window.ONREDModeManager.getDisplayScore(state.score) : Math.floor(state.score)).padStart(6, "0"), w / 2, 18);
 
-    // PREPARAÇÃO PARA O BOSS: mesma mecânica progressiva da Fase 1.
-    // Surge aos 5.000 pontos, pisca a partir dos 7.000 e some quando o Boss chega.
+    // PREPARAÇÃO PARA O BOSS: barra e aviso seguem o relógio da fase.
     if (!state.boss && !state.bossDefeated) {
-      const appearanceFrom = 5000;
-      const blinkAt = 7000;
-      const bossArrivalScore = TUNING.bossTriggerSeconds * 100;
-      const ratio = clamp(state.score / bossArrivalScore, 0, 1);
+      const appearanceFromSeconds = 50;
+      const blinkAtSeconds = TUNING.bossTriggerSeconds - 20;
+      const ratio = clamp(state.time / TUNING.bossTriggerSeconds, 0, 1);
 
-      if (state.score >= appearanceFrom) {
+      if (state.time >= appearanceFromSeconds) {
         ctx.save();
         ctx.fillStyle = "rgba(48, 55, 67, 0.72)";
         ctx.fillRect(0, 6, w, 4);
-        ctx.globalAlpha = state.score >= blinkAt
+        ctx.globalAlpha = state.time >= blinkAtSeconds
           ? (Math.sin(Date.now() / 250) > 0 ? 1 : 0.35)
           : 0.95;
         ctx.fillStyle = "#168BFF";
@@ -1858,6 +1886,7 @@
   }
 
   function launch() {
+    if (window.ONREDModeManager) window.ONREDModeManager.consumeLaunch();
     const startLoop = !state.active;
     syncCanvasForPhaseTwo();
     reset();
@@ -1956,7 +1985,12 @@
     }
     if (!hasTouchInput || joystick.active ||
         (event.pointerType !== "touch" && event.pointerType !== "pen")) return;
-    if (Math.hypot(pos.x - joystick.baseX, pos.y - joystick.baseY) > 90) return;
+    const split = getWorldWidth() / 2;
+    const onSelectedSide = joystick.side === "right" ? pos.x >= split : pos.x < split;
+    if (!onSelectedSide) return;
+    // Mantém a liberdade do analógico flutuante dentro do lado escolhido.
+    joystick.baseX = clamp(pos.x, 60, getWorldWidth() - 60);
+    joystick.baseY = clamp(pos.y, 60, getWorldHeight() - 60);
     event.preventDefault();
     joystick.active = true;
     joystick.pointerId = event.pointerId;
@@ -1998,6 +2032,7 @@
     exit,
     getState: () => ({
       ...state,
+      inputVector: { x: joystick.x, y: joystick.y, active: joystick.active },
       saws: state.saws.length,
       revivesUsed: state.revivesUsed,
       bossDefeated: state.bossDefeated,
@@ -2010,4 +2045,3 @@
     })
   };
 })();
-
