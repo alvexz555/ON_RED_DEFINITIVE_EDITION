@@ -5,7 +5,7 @@
 (() => {
     "use strict";
     const $ = id => document.getElementById(id);
-    const panels = ["phasesPanel", "cutscenesPanel", "finalPanel", "recordsPanel", "instructionsPanel", "settingsPanel"].map($).filter(Boolean);
+    const panels = ["phasesPanel", "recordsPanel", "instructionsPanel", "settingsPanel"].map($).filter(Boolean);
     const home = $("menuHome");
     let globalBackButton = null;
     const container = $("mainMenu");
@@ -272,31 +272,6 @@
         }, 17500);
     }
 
-    function playCutscenePreview(phase) {
-        if (phaseTransitionLocked) return;
-        const overlay = $(phase === 1 ? "phaseTransition" : "phaseTwoToThreeTransition");
-        if (!overlay) {
-            showRuntimeError("A cutscene selecionada não foi encontrada.");
-            return;
-        }
-        phaseTransitionLocked = true;
-        showMenu();
-        closePanels();
-        overlay.classList.remove("is-revealing");
-        overlay.classList.add("is-active");
-        overlay.setAttribute("aria-hidden", "false");
-        // Prévia isolada: não inicia fases, não altera campanha nem recordes.
-        window.setTimeout(() => {
-            overlay.classList.add("is-revealing");
-            window.setTimeout(() => {
-                overlay.classList.remove("is-active", "is-revealing");
-                overlay.setAttribute("aria-hidden", "true");
-                phaseTransitionLocked = false;
-                openPanel("cutscenesPanel");
-            }, 900);
-        }, 17500);
-    }
-
     function handlePhaseVictory(phase, phaseScore = 0) {
         const selected = window.ONREDGameMode || { mode: "original", phase: 1 };
         // O Treino continua sendo uma sessão isolada: mantém a tela de vitória
@@ -343,38 +318,6 @@
         startMode(selected.mode, nextPhase, true);
         return true;
     }
-    function playFinalBossCutscenePreview() {
-        phaseTransitionLocked = false;
-        if (!window.ONREDBossCutscenePreview || typeof window.ONREDBossCutscenePreview.play !== "function") {
-            showRuntimeError("A cutscene final não foi carregada.");
-            return;
-        }
-        closePanels();
-        hideMenu();
-        const started = window.ONREDBossCutscenePreview.play(() => {
-            phaseTransitionLocked = false;
-            showMenu();
-            openPanel("cutscenesPanel");
-        });
-        if (started === false) {
-            phaseTransitionLocked = false;
-            showRuntimeError("A cutscene já está em execução. Feche a cena atual antes de iniciar outra.");
-            return;
-        }
-        phaseTransitionLocked = true;
-    }
-
-    function playFinalEndingPreview() {
-        phaseTransitionLocked = false;
-        if (!window.ONREDFinalEnding || typeof window.ONREDFinalEnding.show !== "function") {
-            showRuntimeError("A tela final não foi carregada.");
-            return;
-        }
-        closePanels();
-        hideMenu();
-        window.ONREDFinalEnding.show();
-    }
-
     function initialize() {
         if (!container || !home) {
             console.error("[ON RED] Estrutura do menu não encontrada.");
@@ -400,12 +343,6 @@
         bindMenuAction("phaseTwoTrainingButton", () => startMode("training", 2));
         bindMenuAction("phaseThreeTrainingButton", () => startMode("training", 3));
         bindMenuAction("phasesButton", () => openPanel("phasesPanel"));
-        bindMenuAction("cutscenesButton", () => { phaseTransitionLocked = false; openPanel("cutscenesPanel"); });
-        bindMenuAction("previewCutsceneOneButton", () => playCutscenePreview(1));
-        bindMenuAction("previewCutsceneTwoButton", () => playCutscenePreview(2));
-        bindMenuAction("previewFinalBossCutsceneButton", playFinalBossCutscenePreview);
-        bindMenuAction("finalButton", () => openPanel("finalPanel"));
-        bindMenuAction("previewFinalEndingButton", playFinalEndingPreview);
         $("recordsButton")?.addEventListener("click", () => openPanel("recordsPanel"));
         $("instructionsButton")?.addEventListener("click", () => openPanel("instructionsPanel"));
         $("settingsButton")?.addEventListener("click", () => openPanel("settingsPanel"));
