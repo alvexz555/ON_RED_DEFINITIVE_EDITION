@@ -179,6 +179,10 @@
         if (liveCheckpoint > campaign.best) return saveClassicBest(liveCheckpoint);
         return campaign.best;
     }
+    function clearHeldInput() {
+        heldKeys.clear();
+        if (campaign) campaign.touchVector = null;
+    }
     function getHeldKeys() { return Array.from(heldKeys); }
     function getHeldVector() {
         let x = 0, y = 0;
@@ -442,7 +446,7 @@
         }
         showMenu();
     }
-    window.ONREDModeManager = { handlePhaseVictory, startMode, getDisplayScore, saveRunScore, getClassicBest: readClassicBest, getCampaign: () => campaign ? { ...campaign } : null, consumeLaunch, getHeldKeys, getHeldVector, getTouchVector, updateLiveRunScore };
+    window.ONREDModeManager = { handlePhaseVictory, startMode, getDisplayScore, saveRunScore, getClassicBest: readClassicBest, getCampaign: () => campaign ? { ...campaign } : null, consumeLaunch, getHeldKeys, getHeldVector, getTouchVector, clearHeldInput, updateLiveRunScore };
     window.ONREDMenu = { initialize, showMenu, hideMenu, refreshRecords };
     initialize();
 })();
