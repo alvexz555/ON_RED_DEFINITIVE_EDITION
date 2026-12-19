@@ -927,11 +927,23 @@
           const b = state.saws[j];
           if (b.hp <= 0) continue;
           const dx = b.x - a.x, dy = b.y - a.y;
-          const length = Math.hypot(dx, dy) || 0.001;
-          const min = a.r + b.r + 16;
+          let length = Math.hypot(dx, dy);
+          // Duas serras podem nascer exatamente sobrepostas. Sem direção de
+          // separação, dx=dy=0 produz empurrão nulo e elas ficam travadas.
+          let nx, ny;
+          if (length < 0.001) {
+            const angle = ((i + 1) * 2.399963229728653 + (j + 1) * 0.7548776662466927) % (Math.PI * 2);
+            nx = Math.cos(angle);
+            ny = Math.sin(angle);
+            length = 0.001;
+          } else {
+            nx = dx / length;
+            ny = dy / length;
+          }
+          // Mantém uma folga real para o jogador atravessar entre duas serras.
+          const min = a.r + b.r + TUNING.playerRadius * 2 + 10;
           if (length < min) {
             const push = (min - length) * 0.55;
-            const nx = dx / length, ny = dy / length;
             a.x = clamp(a.x - nx * push, a.r, getWorldWidth() - a.r);
             a.y = clamp(a.y - ny * push, HUD_SAFE_TOP, getWorldHeight() - a.r);
             b.x = clamp(b.x + nx * push, b.r, getWorldWidth() - b.r);
