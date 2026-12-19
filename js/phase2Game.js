@@ -413,6 +413,9 @@
     state.lives = 1;
     state.hp = Math.min(50, TUNING.maxHP);
     state.invuln = 2;
+    // Revive após anúncio: descarta qualquer tecla/toque que tenha ficado preso
+    // durante a perda de foco e reinicia os vetores de controle.
+    if (window.ONREDModeManager?.clearHeldInput) window.ONREDModeManager.clearHeldInput();
     state.x = clamp(getWorldWidth() / 2, TUNING.playerRadius, getWorldWidth() - TUNING.playerRadius);
     state.y = clamp(getWorldHeight() / 2, TUNING.playerRadius, getWorldHeight() - TUNING.playerRadius);
     state.vx = 0;
