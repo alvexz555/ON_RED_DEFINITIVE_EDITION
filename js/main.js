@@ -1001,7 +1001,6 @@ function triggerGameOver() {
     }
     setGameOverTaunt();
     updateReviveOffer();
-    window.ONREDTutorial?.onGameOver?.();
     if (pauseButton) pauseButton.style.display = "none";
 
     resetJoystick();
@@ -1035,6 +1034,8 @@ function triggerGameOver() {
         gameOverScreen.classList.add("active");
         gameOverScreen.setAttribute("aria-hidden", "false");
     }
+    // Exibe a oferta depois da tela de Game Over para que ela fique acima dela.
+    window.ONREDTutorial?.onGameOver?.();
 
     // Intersticial somente após o fim da partida, nunca durante gameplay.
     if (window.ONREDPlaygama &&
