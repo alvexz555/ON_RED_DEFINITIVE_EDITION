@@ -9,14 +9,16 @@
   const revive = $("reviveButton");
   const storage = { deaths: "onRedTutorialDeaths", refused: "onRedTutorialRefused" };
   let index = 0;
-  let returnToGameOver = false;
+  let returnToGameOver = false;\n  let reviveWasHidden = false;
   const slides = [
-    { title:"MOVIMENTAÇÃO", scene:"move", text:"No computador, mova a bola com W, A, S, D ou as setas. No celular, arraste o joystick virtual. O joystick pode ser colocado à esquerda ou à direita nas configurações." },
-    { title:"SOBREVIVA AOS OBSTÁCULOS", scene:"hazards", text:"Evite os quadrados, serras, lasers, projéteis e zonas perigosas. Observe os avisos visuais e não fique parado: cada fase apresenta ameaças diferentes." },
-    { title:"FASE 1 · PERFECT TIMING", scene:"perfect", text:"O botão Perfect Timing carrega com o tempo. Use-o quando um obstáculo estiver encostando em você para eliminá-lo e criar uma onda de choque. Durante o Boss, use a habilidade para rebater os projéteis de volta contra ele." },
-    { title:"FASE 2 · ENERGIA E DASH", scene:"dash", text:"Atravesse as zonas de energia para carregar sua barra. O Dash consome 25% de energia e dá um avanço rápido com proteção breve. Com a barra cheia, o impacto contra o Boss fica mais forte." },
-    { title:"FASE 3 · TELETRANSPORTE", scene:"teleport", text:"Use SHIFT ou o botão azul para se teletransportar e escapar de situações perigosas, especialmente quando uma zona de sucção prender você. O teletransporte tem tempo de recarga." },
-    { title:"OS BOSSES E O ATAQUE ELÉTRICO", scene:"boss", text:"Na Fase 2, um Dash carregado causa mais dano ao Boss. Na Fase 3, os Minions também podem atingir o próprio Boss. Durante essa luta, o ataque elétrico usa ESPAÇO ou o botão de raio, consome 1 vida e só funciona se você tiver mais de 1 vida." }
+    { title:"MOVIMENTAÇÃO E CONTROLES", scene:"move", text:"No computador, mova a bola com W, A, S, D ou as setas. No celular, arraste o joystick virtual. Você pode mudar o lado do joystick nas configurações. P ou ESC pausa e retoma a partida." },
+    { title:"VIDAS, HP E SOBREVIVÊNCIA", scene:"hazards", text:"Evite encostar nos inimigos e perigos para preservar seu HP e suas vidas. Continue em movimento, observe os avisos e procure espaço para escapar. Cada fase tem ameaças e ritmo próprios." },
+    { title:"FASE 1 · PERFECT TIMING", scene:"perfect", text:"O Perfect Timing carrega com o tempo. Ative pelo botão azul ou SHIFT quando um obstáculo estiver encostando em você para eliminá-lo e gerar uma onda de choque. Na luta contra o Boss, use a habilidade para rebater os projéteis contra ele." },
+    { title:"FASE 2 · ENERGIA E DASH", scene:"dash", text:"Atravesse as zonas de energia para carregar a barra. O Dash consome 25% de energia e dá um avanço rápido com proteção breve. Use a direção atual do movimento. Com a barra cheia, o impacto contra o Boss fica mais forte." },
+    { title:"FASE 2 · SERRAS E LASERS", scene:"hazards", text:"As serras perseguem e tentam cercar você. Os lasers avisam antes de disparar. Colete energia, evite as zonas perigosas e use o Dash para escapar ou atravessar momentos de risco." },
+    { title:"FASE 3 · SUCÇÃO E TELETRANSPORTE", scene:"teleport", text:"Use SHIFT ou o botão azul para se teletransportar. Se uma zona de sucção prender você, o teletransporte é a forma de escapar enquanto a zona estiver ativa. Ele tem tempo de recarga, então escolha o momento." },
+    { title:"MERGE E RECURSOS", scene:"merge", text:"Nas fases 2 e 3, os MERGEs aparecem durante a partida. Aproveite-os para recuperar HP e ganhar pontos. Na Fase 3, completar a sequência de MERGEs também traz recompensas extras. Não confunda bônus com segurança: continue desviando." },
+    { title:"BOSSES E ATAQUE ELÉTRICO", scene:"boss", text:"Na Fase 2, o Dash carregado causa mais dano à Serra Gigante. Na Fase 3, os Minions também podem atingir o próprio Boss. Durante essa luta, ataque com ESPAÇO ou o botão de raio: custa 1 vida e só funciona se você tiver mais de 1 vida." }
   ];
   function show() { root.hidden = false; root.setAttribute("aria-hidden","false"); }
   function hide() { root.hidden = true; root.setAttribute("aria-hidden","true"); prompt.hidden = true; lesson.hidden = false; }
@@ -44,7 +46,7 @@
     if (returnToGameOver) {
       $("gameOverScreen")?.classList.add("active");
       $("gameOverScreen")?.setAttribute("aria-hidden","false");
-      if (revive) revive.hidden = false;
+      if (revive) revive.hidden = reviveWasHidden;
     } else {
       window.ONREDMenu?.showMenu?.();
     }
@@ -53,7 +55,7 @@
     returnToGameOver = true;
     lesson.hidden = true;
     prompt.hidden = false;
-    if (revive) revive.hidden = true;
+    if (revive) { reviveWasHidden = revive.hidden; revive.hidden = true; }
     show();
   }
   $("tutorialPromptYes").addEventListener("click",()=>openTutorial(true));
