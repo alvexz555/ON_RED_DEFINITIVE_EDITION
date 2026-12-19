@@ -894,8 +894,9 @@
         const length = Math.hypot(dx, dy) || 1;
         saw.x += dx / length * saw.speed * dt;
         saw.y += dy / length * saw.speed * dt;
-        // A serra persegue o jogador, mas nunca entra na faixa do HUD.
-        saw.y = Math.max(saw.y, HUD_SAFE_TOP);
+        // HUD_SAFE_TOP protege apenas o ponto de nascimento. Durante a perseguição,
+        // a serra pode atravessar toda a arena, inclusive a faixa superior.
+        saw.y = clamp(saw.y, saw.r, getWorldHeight() - saw.r);
       }
       const collisionRadius = saw.r + TUNING.playerRadius +
         (dashActiveThisFrame && state.dashCharged ? TUNING.chargedDashReach : 0);
@@ -955,9 +956,9 @@
           if (length < min) {
             const push = (min - length) * 0.55;
             a.x = clamp(a.x - nx * push, a.r, getWorldWidth() - a.r);
-            a.y = clamp(a.y - ny * push, HUD_SAFE_TOP, getWorldHeight() - a.r);
+            a.y = clamp(a.y - ny * push, a.r, getWorldHeight() - a.r);
             b.x = clamp(b.x + nx * push, b.r, getWorldWidth() - b.r);
-            b.y = clamp(b.y + ny * push, HUD_SAFE_TOP, getWorldHeight() - b.r);
+            b.y = clamp(b.y + ny * push, b.r, getWorldHeight() - b.r);
           }
         }
       }
