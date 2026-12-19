@@ -1966,6 +1966,14 @@ function reviveONREDGame() {
         gameOverScreen.setAttribute("aria-hidden", "true");
     }
 
+    // O game over interrompe a simulação. Efeitos de controle que dependem
+    // de timers (stun/choque) poderiam ficar congelados e manter velocidade 0
+    // depois do revive. Limpa apenas os bloqueios, preservando os inimigos.
+    window.ONREDKeyboardController?.reset?.();
+    window.ONREDModeManager?.clearHeldInput?.();
+    window.ONREDPingPong?.clearControlEffects?.();
+    window.ONREDBossSystem?.clearControlEffects?.();
+
     // Reposiciona o jogador, mas não reinicia obstáculos, Boss, fase ou pontuação.
     resetJoystick();
     spawnPlayer();
