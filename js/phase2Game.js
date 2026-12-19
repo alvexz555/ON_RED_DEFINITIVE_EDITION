@@ -331,7 +331,6 @@
     if (window.ONREDModeManager) window.ONREDModeManager.saveRunScore(state.score);
     if (window.ONREDSetGameOverTaunt) window.ONREDSetGameOverTaunt();
     updateReviveOffer();
-    window.ONREDTutorial?.onGameOver?.();
     if (ui.pauseButton) ui.pauseButton.style.display = "none";
     hideScreen(ui.pauseScreen);
     if (ui.finalScore) ui.finalScore.textContent = String(window.ONREDModeManager ? window.ONREDModeManager.getDisplayScore(state.score) : Math.floor(state.score)).padStart(6, "0");
@@ -341,6 +340,8 @@
       ui.bestScoreGameOver.textContent = String(best).padStart(6, "0");
     }
     showScreen(ui.gameOverScreen);
+    // Exibe a oferta depois da tela de Game Over para que ela fique acima dela.
+    window.ONREDTutorial?.onGameOver?.();
     if (window.ONREDAudio) {
       window.ONREDAudio.stopMusic();
       window.ONREDAudio.play("gameOver");
