@@ -1001,6 +1001,7 @@ function triggerGameOver() {
     }
     setGameOverTaunt();
     updateReviveOffer();
+    window.ONREDTutorial?.onGameOver?.();
     if (pauseButton) pauseButton.style.display = "none";
 
     resetJoystick();
