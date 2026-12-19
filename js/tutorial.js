@@ -6,10 +6,12 @@
   if (!root) return;
   const prompt = $("tutorialPrompt");
   const lesson = $("tutorialLesson");
+  const developmentNotice = $("tutorialDevelopmentNotice");
   const revive = $("reviveButton");
   const storage = { deaths: "onRedTutorialDeaths", refused: "onRedTutorialRefused", prompted: "onRedTutorialPrompted" };
   let index = 0;
   let returnToGameOver = false;
+  let lessonReturnsToOffer = false;
   let reviveWasHidden = false;
   const slides = [
     { title:"MOVIMENTAÇÃO E CONTROLES", scene:"move", text:"No computador, mova a bola com W, A, S, D ou as setas. No celular, arraste o joystick virtual. Você pode mudar o lado do joystick nas configurações. P ou ESC pausa e retoma a partida." },
@@ -22,7 +24,7 @@
     { title:"BOSSES E ATAQUE ELÉTRICO", scene:"boss", text:"Na Fase 2, o Dash carregado causa mais dano à Serra Gigante. Na Fase 3, os Minions também podem atingir o próprio Boss. Durante essa luta, ataque com ESPAÇO ou o botão de raio: custa 1 vida e só funciona se você tiver mais de 1 vida." }
   ];
   function show() { root.hidden = false; root.setAttribute("aria-hidden","false"); }
-  function hide() { root.hidden = true; root.setAttribute("aria-hidden","true"); prompt.hidden = true; lesson.hidden = false; }
+  function hide() { root.hidden = true; root.setAttribute("aria-hidden","true"); prompt.hidden = true; lesson.hidden = false; developmentNotice.hidden = true; }
   function render() {
     const slide = slides[index];
     $("tutorialStep").textContent = String(index+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0");
@@ -30,16 +32,30 @@
     $("tutorialText").textContent = slide.text;
     $("tutorialDemo").dataset.scene = slide.scene;
     $("tutorialProgress").style.width = ((index+1)/slides.length*100)+"%";
-    $("tutorialBack").disabled = index===0;
-    $("tutorialBack").style.opacity = index===0 ? ".35" : "1";
+    $("tutorialBack").disabled = index===0 && !lessonReturnsToOffer;
+    $("tutorialBack").style.opacity = index===0 && !lessonReturnsToOffer ? ".35" : "1";
     $("tutorialNext").textContent = index===slides.length-1 ? "CONCLUIR" : "PRÓXIMO";
   }
-  function openTutorial(fromGameOver=false) {
+  function openTutorial(fromGameOver=false, fromOffer=false) {
     returnToGameOver = fromGameOver;
+    lessonReturnsToOffer = fromOffer;
     prompt.hidden = true;
+    developmentNotice.hidden = true;
     lesson.hidden = false;
     index = 0;
     render();
+    show();
+  }
+  function showDevelopmentNotice() {
+    prompt.hidden = true;
+    lesson.hidden = true;
+    developmentNotice.hidden = false;
+    show();
+  }
+  function returnToOffer() {
+    lesson.hidden = true;
+    developmentNotice.hidden = true;
+    prompt.hidden = false;
     show();
   }
   function closeTutorial() {
@@ -59,16 +75,21 @@
     if (revive) { reviveWasHidden = revive.hidden; revive.hidden = true; }
     show();
   }
-  $("tutorialPromptYes").addEventListener("click",()=>openTutorial(true));
+  $("tutorialPromptYes").addEventListener("click",showDevelopmentNotice);
+  $("tutorialPromptRead").addEventListener("click",()=>openTutorial(true,true));
+  $("tutorialNoticeBack").addEventListener("click",returnToOffer);
   $("tutorialPromptNo").addEventListener("click",()=>{
     try { localStorage.setItem(storage.refused,"1"); } catch (_) {}
     hide();
     if (revive) revive.hidden = false;
   });
-  $("tutorialBack").addEventListener("click",()=>{if(index>0){index--;render();}});
+  $("tutorialBack").addEventListener("click",()=>{
+    if(index>0){index--;render();}
+    else if(lessonReturnsToOffer){lessonReturnsToOffer=false;returnToOffer();}
+  });
   $("tutorialNext").addEventListener("click",()=>{if(index<slides.length-1){index++;render();}else closeTutorial();});
   $("tutorialExit").addEventListener("click",closeTutorial);
-  $("tutorialMenuButton")?.addEventListener("click",()=>openTutorial(false));
+  $("tutorialMenuButton")?.addEventListener("click",()=>openTutorial(false,false));
   window.ONREDTutorial = {
     onGameOver() {
       let deaths=0, refused=false, prompted=false;
