@@ -113,6 +113,7 @@
                 <button type="button" id="playButton" class="menu-button play-button"><span>MODO CLÁSSICO</span><span class="button-arrow">›</span></button>
                 <button type="button" id="phasesButton" class="menu-button">FASES ÚNICAS</button>
                 <button type="button" id="recordsButton" class="menu-button">RECORDES</button>
+                <button type="button" id="tutorialMenuButton" class="menu-button">TUTORIAL DE APRENDIZADO</button>
                 <button type="button" id="instructionsButton" class="menu-button">INSTRUÇÕES E CONTROLES</button>
                 <button type="button" id="settingsButton" class="menu-button settings-button">CONFIGURAÇÕES</button>
             </section>
@@ -367,6 +368,38 @@
 
     </section>
 
+
+    <!-- ON RED · TUTORIAL DE APRENDIZADO -->
+    <section id="onRedTutorial" class="onred-tutorial" aria-hidden="true" hidden>
+        <div class="tutorial-shell">
+            <header class="tutorial-header">
+                <div class="game-over-logo">ON <span>RED</span></div>
+                <span class="tutorial-kicker">CENTRAL DE TREINAMENTO</span>
+            </header>
+            <div id="tutorialPrompt" class="tutorial-prompt" hidden>
+                <span class="tutorial-kicker">TERCEIRA DERROTA</span>
+                <h2>QUER JOGAR NO MODO FÁCIL?</h2>
+                <p>Veja o tutorial e conheça as mecânicas do ON RED.</p>
+                <button type="button" id="tutorialPromptYes" class="tutorial-primary">VER TUTORIAL</button>
+                <button type="button" id="tutorialPromptNo" class="tutorial-secondary">NÃO, EU SEI O QUE ESTOU FAZENDO.</button>
+            </div>
+            <div id="tutorialLesson" class="tutorial-lesson">
+                <div class="tutorial-step-meta"><span id="tutorialStep">01 / 06</span><span>APRENDA A SOBREVIVER</span></div>
+                <h2 id="tutorialTitle">MOVIMENTAÇÃO</h2>
+                <div id="tutorialDemo" class="tutorial-demo" aria-hidden="true">
+                    <span class="tutorial-player"></span><span class="tutorial-target tutorial-target-one"></span><span class="tutorial-target tutorial-target-two"></span>
+                </div>
+                <p id="tutorialText"></p>
+                <div class="tutorial-progress"><span id="tutorialProgress"></span></div>
+                <div class="tutorial-controls">
+                    <button type="button" id="tutorialBack" class="tutorial-secondary">VOLTAR</button>
+                    <button type="button" id="tutorialNext" class="tutorial-primary">PRÓXIMO</button>
+                </div>
+                <button type="button" id="tutorialExit" class="tutorial-exit">PULAR TUTORIAL</button>
+            </div>
+        </div>
+    </section>
+
     <!-- GAME PHYSICS -->
     <script src="./js/obstaclePhysics.js"></script>
 
@@ -429,6 +462,9 @@
 
     <!-- FINAL CAMPAIGN ENDING -->
     <script src="./js/finalEnding.js?v=20261205-ending-sequence-v1"></script>
+
+    <!-- ON RED · TUTORIAL -->
+    <script src="./js/tutorial.js?v=20261219-tutorial-v1"></script>
 
 </body>
 </html>
