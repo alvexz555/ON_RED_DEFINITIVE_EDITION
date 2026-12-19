@@ -154,6 +154,18 @@
     state.y=state.h/2;
     state.teleport=0;
     state.damageLock=0;
+    // A morte pode ocorrer dentro de uma zona de sucção/congelamento.
+    // Esses estados sobreviviam ao revive e continuavam anulando o controle.
+    state.suction=0;
+    state.suctionTarget=null;
+    state.suctionDamageTimer=0;
+    state.recovery=0;
+    state.freeze=0;
+    state.playerVx=0;
+    state.playerVy=0;
+    state.moveDirX=0;
+    state.moveDirY=0;
+    if(window.ONREDModeManager?.clearHeldInput)window.ONREDModeManager.clearHeldInput();
     state.joystick=null;
     state.joyPointer=null;
     keys.clear();
