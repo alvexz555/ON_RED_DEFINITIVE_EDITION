@@ -60,7 +60,7 @@
   }
   $("tutorialPromptYes").addEventListener("click",()=>openTutorial(true));
   $("tutorialPromptNo").addEventListener("click",()=>{
-    try { sessionStorage.setItem(storage.refused,"1"); } catch (_) {}
+    try { localStorage.setItem(storage.refused,"1"); } catch (_) {}
     hide();
     if (revive) revive.hidden = false;
   });
@@ -72,11 +72,11 @@
     onGameOver() {
       let deaths=0, refused=false;
       try {
-        deaths=(Number(sessionStorage.getItem(storage.deaths)||0)||0)+1;
-        sessionStorage.setItem(storage.deaths,String(deaths));
-        refused=sessionStorage.getItem(storage.refused)==="1";
+        deaths=(Number(localStorage.getItem(storage.deaths)||0)||0)+1;
+        localStorage.setItem(storage.deaths,String(deaths));
+        refused=localStorage.getItem(storage.refused)==="1";
       } catch (_) {}
-      if (deaths===3 && !refused) showPrompt();
+      if (deaths>=3 && !refused) showPrompt();
     },
     open:()=>openTutorial(false)
   };
