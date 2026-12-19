@@ -601,6 +601,12 @@
         if (electrifiedTimer === 0) { stunTimer = 0; nextStunIn = 0; }
     }
 
+    function clearControlEffects() {
+        electrifiedTimer = 0;
+        stunTimer = 0;
+        nextStunIn = 0;
+    }
+
     function getControlMultiplier() { return stunTimer > 0 ? 0 : 1; }
 
     function updateElectric(deltaTime, player, health, collision, arena) {
@@ -1045,7 +1051,8 @@
         configure,
         setDifficulty,
         getDifficulty,
-        getControlMultiplier
+        getControlMultiplier,
+        clearControlEffects
     };
 
     if (typeof module !== "undefined" && module.exports) {

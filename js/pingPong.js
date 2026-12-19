@@ -391,6 +391,15 @@
         nextStunIn = 0;
     }
 
+    function clearControlEffects() {
+        knockbackX = 0;
+        knockbackY = 0;
+        controlSlowTimer = 0;
+        electrifiedTimer = 0;
+        stunTimer = 0;
+        nextStunIn = 0;
+    }
+
     function getControlMultiplier() {
         if (stunTimer > 0) return 0;
         if (controlSlowTimer <= 0) return 1;
@@ -433,7 +442,7 @@
     }
 
     window.ONREDPingPong = {
-        update, draw, reset, spawn, remove, configure, getConfig, getState, getControlMultiplier
+        update, draw, reset, spawn, remove, configure, getConfig, getState, getControlMultiplier, clearControlEffects
     };
 
     console.log("[ON RED] Ping Pong elétrico carregado.");

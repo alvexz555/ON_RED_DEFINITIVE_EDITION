@@ -289,10 +289,12 @@
     const score = Math.floor(state.score);
     if (score <= state.best) return;
     state.best = score;
-    try { localStorage.setItem("onRedTrainingPhase2Best", String(score)); } catch (_) {}
+    try { localStorage.setItem("onRedTrainingPhase2Best", String(score)); }
+    catch (error) { console.warn("[ON RED] Não foi possível salvar o recorde local da Fase 2.", error); }
     if (window.ONREDPlaygama && typeof window.ONREDPlaygama.saveProgress === "function") {
       window.ONREDPlaygama.saveProgress("onRedTrainingPhase2Best", String(score));
     }
+    if (typeof window.ONREDRefreshRecords === "function") window.ONREDRefreshRecords();
   }
 
   function updateReviveOffer() {
@@ -415,12 +417,20 @@
     state.invuln = 2;
     state.x = clamp(getWorldWidth() / 2, TUNING.playerRadius, getWorldWidth() - TUNING.playerRadius);
     state.y = clamp(getWorldHeight() / 2, TUNING.playerRadius, getWorldHeight() - TUNING.playerRadius);
+    // O Game Over pausa os timers dos efeitos. Limpar todos eles evita
+    // voltar com inversão, gravidade ou qualquer estado residual de controle.
     state.vx = 0;
     state.vy = 0;
     state.knockbackTime = 0;
-    resetJoystick();
+    state.effects = { gravity: 0, ghost: 0, invert: 0, freeze: 0 };
+    state.gravityPoint = null;
+    state.pingPongs = [];
     state.dashTime = 0;
+    state.dashCharged = false;
+    state.dashEffectRolled = false;
+    resetJoystick();
     keys.clear();
+    window.ONREDModeManager?.clearHeldInput?.();
     state.last = 0;
     updateReviveOffer();
     hideScreen(ui.gameOverScreen);
@@ -927,11 +937,23 @@
           const b = state.saws[j];
           if (b.hp <= 0) continue;
           const dx = b.x - a.x, dy = b.y - a.y;
-          const length = Math.hypot(dx, dy) || 0.001;
-          const min = a.r + b.r + 16;
+          let length = Math.hypot(dx, dy);
+          // Duas serras podem nascer exatamente sobrepostas. Sem direção de
+          // separação, dx=dy=0 produz empurrão nulo e elas ficam travadas.
+          let nx, ny;
+          if (length < 0.001) {
+            const angle = ((i + 1) * 2.399963229728653 + (j + 1) * 0.7548776662466927) % (Math.PI * 2);
+            nx = Math.cos(angle);
+            ny = Math.sin(angle);
+            length = 0.001;
+          } else {
+            nx = dx / length;
+            ny = dy / length;
+          }
+          // Mantém uma folga real para o jogador atravessar entre duas serras.
+          const min = a.r + b.r + TUNING.playerRadius * 2 + 10;
           if (length < min) {
             const push = (min - length) * 0.55;
-            const nx = dx / length, ny = dy / length;
             a.x = clamp(a.x - nx * push, a.r, getWorldWidth() - a.r);
             a.y = clamp(a.y - ny * push, HUD_SAFE_TOP, getWorldHeight() - a.r);
             b.x = clamp(b.x + nx * push, b.r, getWorldWidth() - b.r);

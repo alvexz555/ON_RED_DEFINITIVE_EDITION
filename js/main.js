@@ -106,14 +106,17 @@ function saveBestScore(finalScore) {
     if (window.ONREDGameMode?.mode !== "training") return false;
     if (finalScore <= scoreState.best) return false;
     scoreState.best = finalScore;
+    // A falha do localStorage não deve impedir a tentativa de espelhar
+    // o recorde no armazenamento da Playgama.
     try {
         localStorage.setItem(scoreState.storageKey, String(finalScore));
     } catch (error) {
-        return false;
+        console.warn("[ON RED] Não foi possível salvar o recorde local.", error);
     }
     if (window.ONREDPlaygama && typeof window.ONREDPlaygama.saveProgress === "function") {
         window.ONREDPlaygama.saveProgress(scoreState.storageKey, String(finalScore));
     }
+    if (typeof window.ONREDRefreshRecords === "function") window.ONREDRefreshRecords();
     return true;
 }
 
@@ -1965,6 +1968,13 @@ function reviveONREDGame() {
         gameOverScreen.classList.remove("active");
         gameOverScreen.setAttribute("aria-hidden", "true");
     }
+
+    // O game over interrompe a simulação. Efeitos de controle baseados em
+    // timers podem ficar congelados e manter o multiplicador de movimento em 0.
+    window.ONREDKeyboardController?.reset?.();
+    window.ONREDModeManager?.clearHeldInput?.();
+    window.ONREDPingPong?.clearControlEffects?.();
+    window.ONREDBossSystem?.clearControlEffects?.();
 
     // Reposiciona o jogador, mas não reinicia obstáculos, Boss, fase ou pontuação.
     resetJoystick();
