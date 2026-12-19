@@ -9,7 +9,8 @@
   const revive = $("reviveButton");
   const storage = { deaths: "onRedTutorialDeaths", refused: "onRedTutorialRefused" };
   let index = 0;
-  let returnToGameOver = false;\n  let reviveWasHidden = false;
+  let returnToGameOver = false;
+  let reviveWasHidden = false;
   const slides = [
     { title:"MOVIMENTAÇÃO E CONTROLES", scene:"move", text:"No computador, mova a bola com W, A, S, D ou as setas. No celular, arraste o joystick virtual. Você pode mudar o lado do joystick nas configurações. P ou ESC pausa e retoma a partida." },
     { title:"VIDAS, HP E SOBREVIVÊNCIA", scene:"hazards", text:"Evite encostar nos inimigos e perigos para preservar seu HP e suas vidas. Continue em movimento, observe os avisos e procure espaço para escapar. Cada fase tem ameaças e ritmo próprios." },
