@@ -124,6 +124,7 @@
     if(window.ONREDPlaygama&&typeof window.ONREDPlaygama.saveLastRun==="function"){window.ONREDPlaygama.saveLastRun({score:Math.floor(state.score),best:Math.floor(state.best),mode:window.ONREDGameMode?.mode||"original",phase:3});}
     if(window.ONREDModeManager)window.ONREDModeManager.saveRunScore(state.score);
     if(window.ONREDSetGameOverTaunt)window.ONREDSetGameOverTaunt();
+    window.ONREDTutorial?.onGameOver?.();
     if(ui.pauseButton)ui.pauseButton.style.display="none";
     hideScreen(ui.pauseScreen);
     if(ui.finalScore)ui.finalScore.textContent=String(window.ONREDModeManager?window.ONREDModeManager.getDisplayScore(state.score):Math.floor(state.score)).padStart(6,"0");
