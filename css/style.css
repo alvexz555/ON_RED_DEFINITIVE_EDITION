@@ -1349,7 +1349,7 @@ button {
 /* ==========================================
    ON RED · TUTORIAL DE APRENDIZADO
 ========================================== */
-.onred-tutorial[hidden],.tutorial-prompt[hidden],.tutorial-lesson[hidden] { display: none !important; }
+.onred-tutorial[hidden],#tutorialPrompt[hidden],#tutorialLesson[hidden] { display: none !important; }
 .onred-tutorial { position: fixed; inset: 0; z-index: 220; display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; background: radial-gradient(circle at 50% 25%,rgba(22,139,255,.16),transparent 48%),rgba(3,6,13,.98); color: #fff; }
 .tutorial-shell { width: min(100%,480px); max-height: calc(100dvh - 36px); display: flex; flex-direction: column; gap: 20px; padding: clamp(18px,4vw,30px); border: 1px solid rgba(88,191,255,.58); border-radius: 14px; background: linear-gradient(155deg,rgba(15,27,43,.98),rgba(5,10,19,.99)); box-shadow: 0 0 45px rgba(22,139,255,.12),0 20px 70px #000; text-align: center; overflow-y: auto; }
 .tutorial-header { display: flex; flex-direction: column; align-items: center; gap: 7px; }
