@@ -928,7 +928,10 @@
           if (b.hp <= 0) continue;
           const dx = b.x - a.x, dy = b.y - a.y;
           const length = Math.hypot(dx, dy) || 0.001;
-          const min = a.r + b.r + 16;
+          // Mantém um corredor transitável para o jogador entre duas serras.
+          // Antes, +16 deixava um vão menor que o diâmetro do jogador (24),
+          // formando uma barreira contínua quando as serras se alinhavam.
+          const min = a.r + b.r + TUNING.playerRadius * 2 + 10;
           if (length < min) {
             const push = (min - length) * 0.55;
             const nx = dx / length, ny = dy / length;
