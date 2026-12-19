@@ -9,7 +9,8 @@
   const revive = $("reviveButton");
   const storage = { deaths: "onRedTutorialDeaths", refused: "onRedTutorialRefused" };
   let index = 0;
-  let returnToGameOver = false;\n  let reviveWasHidden = false;
+  let returnToGameOver = false;
+  let reviveWasHidden = false;
   const slides = [
     { title:"MOVIMENTAÇÃO E CONTROLES", scene:"move", text:"No computador, mova a bola com W, A, S, D ou as setas. No celular, arraste o joystick virtual. Você pode mudar o lado do joystick nas configurações. P ou ESC pausa e retoma a partida." },
     { title:"VIDAS, HP E SOBREVIVÊNCIA", scene:"hazards", text:"Evite encostar nos inimigos e perigos para preservar seu HP e suas vidas. Continue em movimento, observe os avisos e procure espaço para escapar. Cada fase tem ameaças e ritmo próprios." },
@@ -60,7 +61,7 @@
   }
   $("tutorialPromptYes").addEventListener("click",()=>openTutorial(true));
   $("tutorialPromptNo").addEventListener("click",()=>{
-    try { sessionStorage.setItem(storage.refused,"1"); } catch (_) {}
+    try { localStorage.setItem(storage.refused,"1"); } catch (_) {}
     hide();
     if (revive) revive.hidden = false;
   });
@@ -72,11 +73,11 @@
     onGameOver() {
       let deaths=0, refused=false;
       try {
-        deaths=(Number(sessionStorage.getItem(storage.deaths)||0)||0)+1;
-        sessionStorage.setItem(storage.deaths,String(deaths));
-        refused=sessionStorage.getItem(storage.refused)==="1";
+        deaths=(Number(localStorage.getItem(storage.deaths)||0)||0)+1;
+        localStorage.setItem(storage.deaths,String(deaths));
+        refused=localStorage.getItem(storage.refused)==="1";
       } catch (_) {}
-      if (deaths===3 && !refused) showPrompt();
+      if (deaths>=3 && !refused) showPrompt();
     },
     open:()=>openTutorial(false)
   };
