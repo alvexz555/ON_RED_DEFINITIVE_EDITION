@@ -7,7 +7,7 @@
   const prompt = $("tutorialPrompt");
   const lesson = $("tutorialLesson");
   const revive = $("reviveButton");
-  const storage = { deaths: "onRedTutorialDeaths", refused: "onRedTutorialRefused" };
+  const storage = { deaths: "onRedTutorialDeaths", refused: "onRedTutorialRefused", prompted: "onRedTutorialPrompted" };
   let index = 0;
   let returnToGameOver = false;
   let reviveWasHidden = false;
@@ -71,13 +71,19 @@
   $("tutorialMenuButton")?.addEventListener("click",()=>openTutorial(false));
   window.ONREDTutorial = {
     onGameOver() {
-      let deaths=0, refused=false;
+      let deaths=0, refused=false, prompted=false;
       try {
         deaths=(Number(localStorage.getItem(storage.deaths)||0)||0)+1;
         localStorage.setItem(storage.deaths,String(deaths));
         refused=localStorage.getItem(storage.refused)==="1";
-      } catch (_) {}
-      if (deaths>=3 && !refused) showPrompt();
+        prompted=localStorage.getItem(storage.prompted)==="1";
+        if (deaths>=3 && !refused && !prompted) {
+          localStorage.setItem(storage.prompted,"1");
+          showPrompt();
+        }
+      } catch (_) {
+        if (deaths>=3 && !refused && !prompted) showPrompt();
+      }
     },
     open:()=>openTutorial(false)
   };
