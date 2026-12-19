@@ -1966,6 +1966,13 @@ function reviveONREDGame() {
         gameOverScreen.setAttribute("aria-hidden", "true");
     }
 
+    // O game over interrompe a simulação. Efeitos de controle baseados em
+    // timers podem ficar congelados e manter o multiplicador de movimento em 0.
+    window.ONREDKeyboardController?.reset?.();
+    window.ONREDModeManager?.clearHeldInput?.();
+    window.ONREDPingPong?.clearControlEffects?.();
+    window.ONREDBossSystem?.clearControlEffects?.();
+
     // Reposiciona o jogador, mas não reinicia obstáculos, Boss, fase ou pontuação.
     resetJoystick();
     spawnPlayer();
