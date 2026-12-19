@@ -32,8 +32,8 @@
     $("tutorialText").textContent = slide.text;
     $("tutorialDemo").dataset.scene = slide.scene;
     $("tutorialProgress").style.width = ((index+1)/slides.length*100)+"%";
-    $("tutorialBack").disabled = index===0;
-    $("tutorialBack").style.opacity = index===0 ? ".35" : "1";
+    $("tutorialBack").disabled = index===0 && !lessonReturnsToOffer;
+    $("tutorialBack").style.opacity = index===0 && !lessonReturnsToOffer ? ".35" : "1";
     $("tutorialNext").textContent = index===slides.length-1 ? "CONCLUIR" : "PRÓXIMO";
   }
   function openTutorial(fromGameOver=false, fromOffer=false) {
