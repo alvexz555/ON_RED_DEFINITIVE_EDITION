@@ -205,6 +205,9 @@
     }
 
     function startMode(mode, phase, continueCampaign = false) {
+        // Compatibilidade: "original" era o identificador interno; "classic" é o nome novo do modo.
+        // Mantemos um único valor canônico para não quebrar campanha, recordes ou transições.
+        mode = mode === "classic" ? "original" : mode;
         const runtime = phase === 2 ? window.ONREDPhase2Game : phase === 3 ? window.ONREDPhase3Game : null;
         if ((phase === 2 || phase === 3) && (!runtime || typeof runtime.start !== "function")) {
             showRuntimeError("O código da Fase " + phase + " não foi carregado. Atualize a página e tente novamente.");
