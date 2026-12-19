@@ -1344,3 +1344,41 @@ button {
   .game-over-actions { width: 100%; }
   .game-over-button { min-height: 56px; }
 }
+
+
+/* ==========================================
+   ON RED · TUTORIAL DE APRENDIZADO
+========================================== */
+.onred-tutorial[hidden] { display: none !important; }
+.onred-tutorial { position: fixed; inset: 0; z-index: 220; display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; background: radial-gradient(circle at 50% 25%,rgba(22,139,255,.16),transparent 48%),rgba(3,6,13,.98); color: #fff; }
+.tutorial-shell { width: min(100%,480px); max-height: 100%; display: flex; flex-direction: column; gap: 20px; padding: clamp(18px,4vw,30px); border: 1px solid rgba(88,191,255,.58); border-radius: 14px; background: linear-gradient(155deg,rgba(15,27,43,.98),rgba(5,10,19,.99)); box-shadow: 0 0 45px rgba(22,139,255,.12),0 20px 70px #000; text-align: center; overflow-y: auto; }
+.tutorial-header { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.tutorial-header .game-over-logo span { color: #58BFFF; }
+.tutorial-kicker { color: #58BFFF; font-size: 10px; font-weight: 900; letter-spacing: 3px; }
+.tutorial-prompt { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.tutorial-prompt h2,.tutorial-lesson h2 { font-size: clamp(21px,5vw,29px); letter-spacing: 1.5px; }
+.tutorial-prompt p,.tutorial-lesson p { color: #B7C5D6; font-size: 14px; line-height: 1.65; }
+.tutorial-lesson { display: flex; flex-direction: column; gap: 15px; }
+.tutorial-step-meta { display: flex; justify-content: space-between; gap: 10px; color: #7F91A8; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+.tutorial-step-meta span:first-child { color: #58BFFF; }
+.tutorial-demo { position: relative; height: clamp(150px,27vh,220px); display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(88,191,255,.28); border-radius: 10px; background: radial-gradient(circle,rgba(22,139,255,.12),rgba(5,12,22,.8) 70%); }
+.tutorial-demo::before { content: ""; position: absolute; inset: 12px; border: 1px dashed rgba(88,191,255,.16); border-radius: 7px; }
+.tutorial-player { position: absolute; z-index: 2; width: 30px; height: 30px; border-radius: 50%; background: #58BFFF; box-shadow: 0 0 24px rgba(88,191,255,.85); }
+.tutorial-target { position: absolute; width: 27px; height: 27px; border: 2px solid #FF4658; background: rgba(255,48,64,.22); box-shadow: 0 0 16px rgba(255,48,64,.22); }
+.tutorial-target-one { transform: translate(85px,-34px); }
+.tutorial-target-two { transform: translate(-95px,42px); width: 18px; height: 18px; }
+.tutorial-demo[data-scene="dash"] .tutorial-player { transform: translateX(72px); box-shadow: -45px 0 0 -9px rgba(88,191,255,.4),0 0 24px #168BFF; }
+.tutorial-demo[data-scene="boss"] .tutorial-target-one { width: 70px; height: 70px; transform: translate(0,-3px); border-color: #FF4658; }
+.tutorial-demo[data-scene="boss"] .tutorial-player { transform: translate(0,65px); }
+.tutorial-demo[data-scene="teleport"] .tutorial-player { transform: translate(90px,-30px); }
+.tutorial-demo[data-scene="hazards"] .tutorial-target-one { transform: translate(0,-52px) rotate(45deg); width: 58px; height: 5px; }
+.tutorial-demo[data-scene="hazards"] .tutorial-target-two { transform: translate(0,55px); width: 70px; height: 70px; border-radius: 50%; }
+.tutorial-progress { height: 5px; border-radius: 8px; background: #17283B; overflow: hidden; }
+.tutorial-progress span { display: block; width: 16.66%; height: 100%; border-radius: inherit; background: #168BFF; transition: width .2s ease; }
+.tutorial-controls { display: flex; gap: 10px; }
+.tutorial-primary,.tutorial-secondary { min-height: 46px; flex: 1; padding: 10px 14px; border-radius: 7px; font-size: 11px; font-weight: 900; letter-spacing: 1px; }
+.tutorial-primary { border: 1px solid #58BFFF; background: linear-gradient(135deg,#168BFF,#07539C); color: #fff; }
+.tutorial-secondary { border: 1px solid #34465C; background: #111E2D; color: #DCE8F5; }
+.tutorial-exit { align-self: center; border: 0; background: transparent; color: #8295AA; padding: 8px 12px; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.tutorial-primary:focus-visible,.tutorial-secondary:focus-visible,.tutorial-exit:focus-visible { outline: 2px solid #58BFFF; outline-offset: 3px; }
+@media(max-height:620px){.tutorial-shell{gap:12px;padding:14px}.tutorial-demo{height:120px}.tutorial-lesson{gap:10px}.tutorial-lesson p{font-size:12px}}
